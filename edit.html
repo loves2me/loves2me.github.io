@@ -16,7 +16,7 @@ img.t{display:block;max-width:140px;max-height:110px;border-radius:8px;margin-to
 <h1>내 페이지 편집기</h1><div id="stat">페이지를 불러오는 중...</div>
 <div id="pick" class="box" hidden>자동으로 못 불러왔어요. index.html 파일을 골라주세요.<input type="file" id="file" accept=".html,text/html"></div>
 <div id="app" hidden>
-<div class="tabs"><button id="t1" class="m">사진 · 글 · 노래</button><button id="t2">프롬프트</button></div>
+<div class="tabs"><button id="t1" class="m">사진 · 글 · 노래</button><button id="t2">프롬프트</button><button id="t3" hidden>사진 옮기기</button></div>
 <div id="p1"><button id="praw">전체 코드로 고치기</button>
  <div id="pcode" hidden><label>코드에서 찾기<input id="q" type="text" autocomplete="off" autocapitalize="off" placeholder="예: Love Heart"></label><button id="find">다음 찾기</button>
  <textarea id="pbox" rows="22" wrap="off" spellcheck="false" autocapitalize="off" autocorrect="off" style="font:14px/20px Menlo,monospace;white-space:pre;overflow:auto"></textarea>
@@ -27,7 +27,11 @@ img.t{display:block;max-width:140px;max-height:110px;border-radius:8px;margin-to
   <div class="box"><label>암호 바꾸기 (안 바꾸려면 비워두세요)<input id="npw" type="text" autocomplete="off" autocapitalize="off"></label></div>
   <button id="raw">코드로 직접 고치기 (버튼·옷장 추가/삭제)</button>
   <textarea id="rawbox" rows="24" hidden spellcheck="false" autocapitalize="off"></textarea><div id="sf"></div>
- </div></div></div></main>
+ </div></div>
+<div id="p3" hidden><div class="box"><b>lovelog 사진을 내 저장소용 파일로 한 번에 바꿔요.</b><br>프롬프트 안의 사진은 글과 같은 방식으로 잠가요.
+ <label>프롬프트 암호<input id="mpw" type="password" autocomplete="off"></label><button id="mgo" class="m">사진 가져오기</button></div>
+ <div id="mres" hidden><p id="msum"></p><div id="mlist"></div><button id="mzip" class="m">묶음 파일 만들기</button> <a id="mdl" class="b" hidden>묶음 파일 저장</a></div></div>
+</div></main>
 <div id="foot" hidden><div><span id="msg">고친 뒤 '새 코드 복사'를 누르세요.</span><button id="copy" class="m">새 코드 복사</button><a class="b" target="_blank" rel="noopener" href="https://github.com/loves2me/loves2me.github.io/edit/main/index.html">깃허브 열기</a><button id="view">미리보기</button><button id="down">파일로 저장</button></div></div>
 <script>
 (()=>{
@@ -57,15 +61,20 @@ function draw(parts,el){el.textContent="";let btn="",who="",talk=false;
     l.append(name);const t=document.createElement("textarea");t.spellcheck=false;t.autocapitalize="off";
     const one=["img","link","bgm","title","ptitle"].includes(f.k);
     t.value=["copy","img","link","ptitle"].includes(f.k)?dec(f.v):f.v;t.rows=one?(t.value.length>90?2:1):Math.min(8,Math.max(2,Math.ceil(t.value.length/60)));
-    let im;if(f.k==="img"){im=document.createElement("img");im.className="t";im.alt="";im.loading="lazy";if(t.value)im.src=t.value}
+    let im;if(f.k==="img"){im=document.createElement("img");im.className="t";im.alt="";im.loading="lazy";if(t.value)thumb(im,t.value)}
     t.oninput=()=>{let v=t.value;if(one)v=v.replace(/\n/g,"");
       f.v=f.k==="copy"||f.k==="ptitle"?enc(v):f.k==="img"||f.k==="link"?attrEnc(v):f.k==="bgm"||f.k==="talk"?v.replace(/\\/g,"").replace(/"/g,"”").replace(/\n/g," ").replace(/<\//g,"<"):v;
-      if(im)im.src=v.trim();$("msg").textContent="고친 내용이 있어요. 아직 저장 전이에요."};
-    l.append(t);if(im)l.append(im);el.append(l)})}
+      if(im)thumb(im,v.trim());$("msg").textContent="고친 내용이 있어요. 아직 저장 전이에요."};
+    l.append(t);if(im)l.append(im);el.append(l);
+    if(im&&el.id==="sf"){const pk=document.createElement("label");pk.append("잠근 사진으로 바꾸기");const fi=document.createElement("input");fi.type="file";fi.accept=ACC;pk.append(fi);el.append(pk);
+      fi.onchange=async()=>{const x=fi.files[0];if(!x)return;const b=new Uint8Array(await x.arrayBuffer());if(!kind(b)){$("msg").textContent="jpg나 png 사진만 돼요.";return}
+        const n=/^lock-[\w-]+\.bin$/.test(t.value)?t.value:"lock-"+Date.now()+".bin",k=await photoKey(true);save(new Blob([await seal(k,b)]),n);
+        f.v=t.value=n;im.src=URL.createObjectURL(x);$("msg").textContent=n+" 파일을 받았어요. 저장소에 올리고, 새 코드도 복사해서 저장하세요."}}})}
+const LOVE=/https:\/\/[^"\s<>]*lovelog[^"\s<>]*/;
 let page,sec=null,word="",rawOn=false,codeOn=false;
 const src=()=>codeOn?$("pbox").value:join(page);
 function start(h,from){if(!/const LOCKED = \{/.test(h)){$("stat").textContent="이 파일은 암호화된 index.html이 아니에요. 최신 index.html을 먼저 올려주세요.";$("pick").hidden=false;return}
-  page=split(h);draw(page,$("pf"));$("stat").textContent=from;$("pick").hidden=true;$("app").hidden=$("foot").hidden=false}
+  page=split(h);draw(page,$("pf"));$("stat").textContent=from;$("t3").hidden=!(LOVE.test(h));$("pick").hidden=true;$("app").hidden=$("foot").hidden=false}
 async function load(){
   try{const r=await fetch("https://api.github.com/repos/loves2me/loves2me.github.io/contents/index.html",{headers:{Accept:"application/vnd.github.raw+json"},cache:"no-store"});if(r.ok)return start(await r.text(),"깃허브에 저장된 최신 내용을 불러왔어요.")}catch(e){}
   try{const r=await fetch("index.html?t="+Date.now(),{cache:"no-store"});if(r.ok)return start(await r.text(),"지금 페이지를 불러왔어요. 방금 저장한 내용은 아직 안 보일 수 있어요.")}catch(e){}
@@ -74,11 +83,12 @@ $("file").onchange=async e=>{if(e.target.files[0])start(await e.target.files[0].
 async function key(w,salt,iter){const b=await crypto.subtle.importKey("raw",new TextEncoder().encode(w),"PBKDF2",false,["deriveKey"]);
   return crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt,iterations:iter},b,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
 const LX=/const LOCKED = \{\s*iter: (\d+),\s*salt: "([^"]*)",\s*iv: "([^"]*)",\s*data: "([^"]*)"\s*\};/;
-$("open").onclick=async()=>{const m=src().match(LX);if(!m){$("msg").textContent="const LOCKED 부분이 망가져서 열 수 없어요.";return}$("msg").textContent="여는 중...";
-  try{const w=$("pw").value.trim(),k=await key(w,ub(m[2]),+m[1]);
+async function openSec(w){const m=src().match(LX);if(!m){$("msg").textContent="const LOCKED 부분이 망가져서 열 수 없어요.";return false}$("msg").textContent="여는 중...";
+  try{const k=await key(w,ub(m[2]),+m[1]);
     sec=split(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(m[3])},k,ub(m[4]))));
-    word=w;draw(sec,$("sf"));$("lock").hidden=true;$("sec").hidden=false;$("msg").textContent="프롬프트를 열었어요."}
-  catch(e){$("msg").textContent="암호가 달라요."}};
+    word=w;draw(sec,$("sf"));$("lock").hidden=true;$("sec").hidden=false;$("msg").textContent="프롬프트를 열었어요.";return true}
+  catch(e){$("msg").textContent="암호가 달라요.";return false}}
+$("open").onclick=()=>openSec($("pw").value.trim());
 $("pw").onkeydown=e=>{if(e.key==="Enter")$("open").click()};
 $("raw").onclick=()=>{rawOn=!rawOn;if(rawOn)$("rawbox").value=join(sec);else{sec=split($("rawbox").value);draw(sec,$("sf"))}
   $("rawbox").hidden=!rawOn;$("sf").hidden=rawOn;$("raw").textContent=rawOn?"칸으로 돌아가기":"코드로 직접 고치기 (버튼·옷장 추가/삭제)"};
@@ -90,10 +100,10 @@ $("find").onclick=()=>{const b=$("pbox"),q=$("q").value.toLowerCase();if(!q)retu
   if(i<0){$("msg").textContent="못 찾았어요.";return}
   const line=v.slice(0,i).split("\n").length;b.focus();b.setSelectionRange(i,i+q.length);b.scrollTop=Math.max(0,(line-6)*20);$("msg").textContent=line+"번째 줄에서 찾았어요."};
 $("q").onkeydown=e=>{if(e.key==="Enter")$("find").click()};
-const tab=n=>{$("p1").hidden=n!==1;$("p2").hidden=n!==2;$("t1").className=n===1?"m":"";$("t2").className=n===2?"m":""};
+const tab=n=>[1,2,3].forEach(i=>{$("p"+i).hidden=n!==i;$("t"+i).className=n===i?"m":""});$("t3").onclick=()=>tab(3);
 $("t1").onclick=()=>tab(1);$("t2").onclick=()=>tab(2);
-async function make(){let h=src();if(!LX.test(h)){const e=Error();e.lock=1;throw e}if(sec){const w=$("npw").value.trim()||word,salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),iter=600000;
-  const d=await crypto.subtle.encrypt({name:"AES-GCM",iv},await key(w,salt,iter),new TextEncoder().encode(rawOn?$("rawbox").value:join(sec)));
+async function make(){let h=src();if(sec&&KX.test(secSrc()))h=addPhotoUnlock(h);if(!LX.test(h)){const e=Error();e.lock=1;throw e}if(sec){const w=$("npw").value.trim()||word,salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),iter=600000;
+  const d=await crypto.subtle.encrypt({name:"AES-GCM",iv},await key(w,salt,iter),new TextEncoder().encode(secSrc()));
   h=h.replace(LX,()=>`const LOCKED = {\n  iter: ${iter},\n  salt: "${tb(salt)}",\n  iv: "${tb(iv)}",\n  data: "${tb(d)}"\n};`)}return h}
 const broken=async()=>{if(LX.test(src()))return false;$("msg").textContent="const LOCKED(잠긴 프롬프트) 부분이 망가졌어요. 새로고침하고 다시 해주세요.";return true};
 $("copy").onclick=async()=>{const p=make();try{
@@ -104,6 +114,68 @@ $("copy").onclick=async()=>{const p=make();try{
 const url=h=>URL.createObjectURL(new Blob([h],{type:"text/html"}));
 $("down").onclick=async()=>{if(await broken())return;const a=document.createElement("a");a.href=url(await make());a.download="index.html";a.click();$("msg").textContent="index.html로 저장했어요."};
 $("view").onclick=async()=>{if(await broken())return;const w=window.open("");const u=url(await make());if(w)w.location=u;else location.href=u};
+/* ---------- 잠근 사진 ---------- */
+const ACC="image/jpeg,image/png,image/webp,image/gif",KX=/<!--imgkey:([\w+\/=]+)-->/;
+const secSrc=()=>rawOn?$("rawbox").value:join(sec);
+const kind=b=>b[0]===0x89&&b[1]===0x50?"png":b[0]===0xFF&&b[1]===0xD8?"jpg":b[0]===0x47&&b[1]===0x49&&b[2]===0x46?"gif":b[0]===0x52&&b[1]===0x49&&b[8]===0x57&&b[9]===0x45?"webp":"";
+async function photoKey(create){let m=secSrc().match(KX);
+  if(!m){if(!create)return null;const c="<!--imgkey:"+tb(crypto.getRandomValues(new Uint8Array(32)))+"-->";if(rawOn)$("rawbox").value=c+$("rawbox").value;else sec[0]=c+sec[0];m=c.match(KX)}
+  return crypto.subtle.importKey("raw",ub(m[1]),"AES-GCM",false,["encrypt","decrypt"])}
+async function seal(k,b){const iv=crypto.getRandomValues(new Uint8Array(12)),d=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},k,b)),o=new Uint8Array(12+d.length);o.set(iv);o.set(d,12);return o}
+async function thumb(im,v){if(!/^lock-[\w-]+\.bin$/.test(v)){im.src=v;return}
+  try{const r=await fetch(v,{cache:"no-store"});if(!r.ok)return;const b=new Uint8Array(await r.arrayBuffer());
+    im.src=URL.createObjectURL(new Blob([await crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},await photoKey(),b.slice(12))]))}catch(e){}}
+/* 홈페이지 쪽에 '잠근 사진 풀기' 기능을 한 번만 넣음 */
+function addPhotoUnlock(h){if(h.includes("unlockPhotos"))return h;
+  const A="box.innerHTML = html;",B="let checking = false;";if(!h.includes(A)||!h.includes(B))throw Error("page");
+  return h.replace(A,()=>'box.innerHTML = html.replace(/ src="(lock-[\\w-]+\\.bin)"/g, \' data-lock="$1"\');\n    unlockPhotos(box, html);')
+   .replace(B,()=>`/* 잠근 사진 풀기 */
+async function unlockPhotos(box, html){
+  const m = html.match(/<!--imgkey:([\\w+\\/=]+)-->/);
+  if(!m) return;
+  const key = await crypto.subtle.importKey("raw", unb64(m[1]), "AES-GCM", false, ["decrypt"]);
+  box.querySelectorAll("img[data-lock]").forEach(async img => {
+    try{
+      const r = await fetch(img.dataset.lock);
+      if(!r.ok) return;
+      const b = new Uint8Array(await r.arrayBuffer());
+      const out = await crypto.subtle.decrypt({name:"AES-GCM", iv:b.slice(0, 12)}, key, b.slice(12));
+      img.src = URL.createObjectURL(new Blob([out]));
+    }catch(e){}
+  });
+}
+`+B)}
+const save=(b,n)=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=n;document.body.append(a);a.click();a.remove()};
+/* ---------- 사진 옮기기 ---------- */
+const NAMES={1795192588527:"heart-reward",1795674678161:"pair-lovessom",1795184071063:"sub-nyaang",1795184019084:"sub-ippo",1795184044952:"sub-enseo",1795181353163:"profile-love",1795182289540:"profile-blossom",
+1795184321849:"gallery-1",1795184356960:"gallery-2",1795184411635:"gallery-3",1795184457871:"gallery-4",1795184550869:"gallery-5",1795184577181:"gallery-6",
+1795182430529:"love",1795250982481:"casual-1",1795884101652:"casual-2",1795880688519:"date-1",1795884385978:"date-2",1795880717677:"home",1795254110523:"pajama-1",1795884628450:"pajama-2",1795257009168:"uniform"};
+let items=[];
+const LG=new RegExp(LOVE.source,"g");
+$("mgo").onclick=async()=>{if(!sec&&!await openSec($("mpw").value.trim()))return;
+  $("mgo").disabled=true;items=[];let n=0;
+  for(const [text,lock] of [[src(),false],[secSrc(),true]])for(const u of new Set(text.match(LG)||[])){const id=(u.match(/(\d{13})_/)||[])[1];items.push({u,lock,base:NAMES[id]||"photo-"+(++n)+(lock?"-p":"")})}
+  $("mres").hidden=false;$("mdl").hidden=true;$("mlist").textContent="";
+  items.forEach(it=>{const l=document.createElement("label");l.className="box";const s=document.createElement("span"),im=document.createElement("img"),fi=document.createElement("input");
+    im.className="t";im.alt="";im.src=dec(it.u);fi.type="file";fi.accept=ACC;fi.hidden=true;l.append((it.lock?"🔒 ":"")+it.base+" — ",s,im,fi);$("mlist").append(l);
+    it.show=()=>{s.textContent=it.b?"준비됨 ✓":"직접 골라주세요";fi.hidden=!!it.auto;$("msum").textContent=`사진 ${items.length}장 중 ${items.filter(x=>x.b).length}장 준비됨`};s.textContent="가져오는 중...";
+    fi.onchange=async()=>{const x=fi.files[0];if(!x)return;const b=new Uint8Array(await x.arrayBuffer());if(!kind(b)){s.textContent="jpg나 png 사진만 돼요";return}it.b=b;im.src=URL.createObjectURL(x);$("mdl").hidden=true;it.show()}});
+  for(const it of items){try{const r=await fetch(dec(it.u));const b=new Uint8Array(await r.arrayBuffer());if(r.ok&&kind(b)){it.b=b;it.auto=true}}catch(e){}it.show()}
+  const miss=items.filter(x=>!x.b).length;$("msg").textContent=miss?miss+"장은 자동으로 못 가져왔어요. 사진을 직접 골라주세요.":"다 가져왔어요! '묶음 파일 만들기'를 누르세요.";$("mgo").disabled=false};
+$("mzip").onclick=async()=>{const ok=items.filter(x=>x.b);if(!ok.length){$("msg").textContent="준비된 사진이 없어요.";return}
+  $("msg").textContent="만드는 중...";const files=[],k=await photoKey(true);let P=src(),S=secSrc();
+  for(const it of ok){const n=it.lock?"lock-"+it.base+".bin":it.base+"."+kind(it.b);files.push([n,it.lock?await seal(k,it.b):it.b]);if(it.lock)S=S.split(it.u).join(n);else P=P.split(it.u).join(n)}
+  const keep=[page,sec,codeOn,rawOn,$("pbox").value,$("rawbox").value];let h;
+  try{codeOn=rawOn=false;page=[P];sec=[S];h=await make()}catch(e){$("msg").textContent="만들지 못했어요. 이 화면을 캡처해서 보내주세요.";return}finally{[page,sec,codeOn,rawOn]=keep}
+  files.push(["index.html",new TextEncoder().encode(h)]);
+  const a=$("mdl");a.href=URL.createObjectURL(zip(files));a.download="github-upload.zip";a.hidden=false;
+  const left=items.length-ok.length;$("msg").textContent="다 됐어요! '묶음 파일 저장'을 누르세요."+(left?" (안 고른 "+left+"장은 예전 주소 그대로예요)":"")};
+const T=new Uint32Array(256).map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^n>>>1:n>>>1;return n});
+const crc=b=>{let c=-1;for(let i=0;i<b.length;i++)c=T[(c^b[i])&255]^c>>>8;return(c^-1)>>>0};
+function zip(fs){const out=[],cd=[];let at=0,cs=0;for(const [n,b] of fs){const nm=new TextEncoder().encode(n),c=crc(b),mk=(sig,extra)=>{const v=new DataView(new ArrayBuffer(extra?46:30));let o=0;const w2=x=>{v.setUint16(o,x,true);o+=2},w4=x=>{v.setUint32(o,x,true);o+=4};
+    w4(sig);if(extra)w2(20);w2(20);w2(0);w2(0);w2(0);w2(0x5D9E);w4(c);w4(b.length);w4(b.length);w2(nm.length);w2(0);if(extra){w2(0);w2(0);w2(0);w4(0);w4(at)}return v.buffer};
+    const L=mk(0x04034b50,false);cd.push(mk(0x02014b50,true),nm);cs+=46+nm.length;out.push(L,nm,b);at+=30+nm.length+b.length}
+  const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,fs.length,true);e.setUint16(10,fs.length,true);e.setUint32(12,cs,true);e.setUint32(16,at,true);return new Blob([...out,...cd,e.buffer],{type:"application/zip"})}
 load();
 })();
 </script></body></html>
