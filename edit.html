@@ -17,7 +17,10 @@ img.t{display:block;max-width:140px;max-height:110px;border-radius:8px;margin-to
 <div id="pick" class="box" hidden>자동으로 못 불러왔어요. index.html 파일을 골라주세요.<input type="file" id="file" accept=".html,text/html"></div>
 <div id="app" hidden>
 <div class="tabs"><button id="t1" class="m">사진 · 글 · 노래</button><button id="t2">프롬프트</button></div>
-<div id="p1"></div>
+<div id="p1"><button id="praw">전체 코드로 고치기</button>
+ <div id="pcode" hidden><label>코드에서 찾기<input id="q" type="text" autocomplete="off" autocapitalize="off" placeholder="예: Love Heart"></label><button id="find">다음 찾기</button>
+ <textarea id="pbox" rows="22" wrap="off" spellcheck="false" autocapitalize="off" autocorrect="off" style="font:14px/20px Menlo,monospace;white-space:pre;overflow:auto"></textarea>
+ <small>const LOCKED 부분은 잠긴 프롬프트예요. 지우거나 고치지 마세요.</small></div><div id="pf"></div></div>
 <div id="p2" hidden>
  <div id="lock" class="box"><label>지금 쓰는 암호<input id="pw" type="password" autocomplete="off"></label><button id="open" class="m">열기</button></div>
  <div id="sec" hidden>
@@ -33,8 +36,8 @@ const tb=u=>{let s="";new Uint8Array(u).forEach(c=>s+=String.fromCharCode(c));re
 const dec=t=>{const a=document.createElement("textarea");a.innerHTML=t;return a.value};
 const enc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const attrEnc=t=>t.trim().replace(/&(?!\w+;)/g,"&").replace(/"/g,"&quot;");
-const RX=/<!--[\s\S]*?-->|<style[\s\S]*?<\/style>|(<textarea class="fa-src">)([\s\S]*?)(?=<\/textarea>)|(<img\b[^>]*?\bsrc=")([^"]*)|(<image\b[^>]*?\bhref=")([^"]*)|(<a class="fa-(?:arrowbtn|minibtn)" href=")([^"]*)|(<div class="fa-(?:title[^"]*|caption)">)([\s\S]*?)(?=<\/div>)|(<p\b[^>]*>)((?:(?!<svg|<\/p>)[\s\S])*)(?=<\/p>)|(<button class="fa-copy">)([^<]*)|(<b>)([^<]*)(?=<\/b><span>)|(<\/b><span>)([^<]*)|(\n  bgm: ")([^"]*)|(\n    ")([^"\n]*)(?="[, ]*(?=\n))/g;
-const KIND=["copy","img","img","link","title","text","btn","who","list","bgm","talk"];
+const RX=/<!--[\s\S]*?-->|<style[\s\S]*?<\/style>|(<textarea class="fa-src">)([\s\S]*?)(?=<\/textarea>)|(<img\b[^>]*?\bsrc=")([^"]*)|(<image\b[^>]*?\bhref=")([^"]*)|(<a class="fa-(?:arrowbtn|minibtn)" href=")([^"]*)|(<div class="fa-(?:title[^"]*|caption)">)([\s\S]*?)(?=<\/div>)|(<p\b[^>]*>)((?:(?!<svg|<\/p>)[\s\S])*)(?=<\/p>)|(<button class="fa-copy">)([^<]*)|(<b>)([^<]*)(?=<\/b><span>)|(<\/b><span>)([^<]*)|(\n  bgm: ")([^"]*)|(\n    ")([^"\n]*)(?="[, ]*(?=\n))|(<title>)([^<]*)/g;
+const KIND=["copy","img","img","link","title","text","btn","who","list","bgm","talk","ptitle"];
 /* 글을 [그대로 둘 부분, 고칠 부분, ...] 으로 나눔 */
 function split(src){const parts=[];let at=0;for(const m of src.matchAll(RX)){
   let k=-1;for(let i=0;i<KIND.length;i++)if(m[i*2+1]!==undefined){k=i;break}
@@ -50,18 +53,19 @@ function draw(parts,el){el.textContent="";let btn="",who="",talk=false;
     if(f.k==="text"&&/fa-plabel"/.test(f.head)){const h=document.createElement("b");h.textContent="▸ "+f.v;el.append(h);return}
     if(f.k==="talk"&&!talk){talk=true;const h=document.createElement("h2");h.textContent="가운데 하트 한마디";el.append(h)}
     if(f.k==="bgm"){const h=document.createElement("h2");h.textContent="배경음악";el.append(h)}
-    const l=document.createElement("label"),name={copy:"복사 버튼: "+btn,img:"사진 주소",link:"링크 주소",title:"제목",text:"글",list:who,bgm:"노래 주소 (mp3)",talk:"대사"}[f.k];
+    const l=document.createElement("label"),name={copy:"복사 버튼: "+btn,img:"사진 주소",link:"링크 주소",title:"제목",text:"글",list:who,bgm:"노래 주소 (mp3)",talk:"대사",ptitle:"페이지 제목 (브라우저 탭에 보이는 이름)"}[f.k];
     l.append(name);const t=document.createElement("textarea");t.spellcheck=false;t.autocapitalize="off";
-    const one=["img","link","bgm","title"].includes(f.k);
-    t.value=["copy","img","link"].includes(f.k)?dec(f.v):f.v;t.rows=one?(t.value.length>90?2:1):Math.min(8,Math.max(2,Math.ceil(t.value.length/60)));
+    const one=["img","link","bgm","title","ptitle"].includes(f.k);
+    t.value=["copy","img","link","ptitle"].includes(f.k)?dec(f.v):f.v;t.rows=one?(t.value.length>90?2:1):Math.min(8,Math.max(2,Math.ceil(t.value.length/60)));
     let im;if(f.k==="img"){im=document.createElement("img");im.className="t";im.alt="";im.loading="lazy";if(t.value)im.src=t.value}
     t.oninput=()=>{let v=t.value;if(one)v=v.replace(/\n/g,"");
-      f.v=f.k==="copy"?enc(v):f.k==="img"||f.k==="link"?attrEnc(v):f.k==="bgm"||f.k==="talk"?v.replace(/\\/g,"").replace(/"/g,"”").replace(/\n/g," ").replace(/<\//g,"<"):v;
+      f.v=f.k==="copy"||f.k==="ptitle"?enc(v):f.k==="img"||f.k==="link"?attrEnc(v):f.k==="bgm"||f.k==="talk"?v.replace(/\\/g,"").replace(/"/g,"”").replace(/\n/g," ").replace(/<\//g,"<"):v;
       if(im)im.src=v.trim();$("msg").textContent="고친 내용이 있어요. 아직 저장 전이에요."};
     l.append(t);if(im)l.append(im);el.append(l)})}
-let page,sec=null,word="",rawOn=false;
+let page,sec=null,word="",rawOn=false,codeOn=false;
+const src=()=>codeOn?$("pbox").value:join(page);
 function start(h,from){if(!/const LOCKED = \{/.test(h)){$("stat").textContent="이 파일은 암호화된 index.html이 아니에요. 최신 index.html을 먼저 올려주세요.";$("pick").hidden=false;return}
-  page=split(h);draw(page,$("p1"));$("stat").textContent=from;$("pick").hidden=true;$("app").hidden=$("foot").hidden=false}
+  page=split(h);draw(page,$("pf"));$("stat").textContent=from;$("pick").hidden=true;$("app").hidden=$("foot").hidden=false}
 async function load(){
   try{const r=await fetch("https://api.github.com/repos/loves2me/loves2me.github.io/contents/index.html",{headers:{Accept:"application/vnd.github.raw+json"},cache:"no-store"});if(r.ok)return start(await r.text(),"깃허브에 저장된 최신 내용을 불러왔어요.")}catch(e){}
   try{const r=await fetch("index.html?t="+Date.now(),{cache:"no-store"});if(r.ok)return start(await r.text(),"지금 페이지를 불러왔어요. 방금 저장한 내용은 아직 안 보일 수 있어요.")}catch(e){}
@@ -70,7 +74,7 @@ $("file").onchange=async e=>{if(e.target.files[0])start(await e.target.files[0].
 async function key(w,salt,iter){const b=await crypto.subtle.importKey("raw",new TextEncoder().encode(w),"PBKDF2",false,["deriveKey"]);
   return crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt,iterations:iter},b,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
 const LX=/const LOCKED = \{\s*iter: (\d+),\s*salt: "([^"]*)",\s*iv: "([^"]*)",\s*data: "([^"]*)"\s*\};/;
-$("open").onclick=async()=>{const m=join(page).match(LX);$("msg").textContent="여는 중...";
+$("open").onclick=async()=>{const m=src().match(LX);if(!m){$("msg").textContent="const LOCKED 부분이 망가져서 열 수 없어요.";return}$("msg").textContent="여는 중...";
   try{const w=$("pw").value.trim(),k=await key(w,ub(m[2]),+m[1]);
     sec=split(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(m[3])},k,ub(m[4]))));
     word=w;draw(sec,$("sf"));$("lock").hidden=true;$("sec").hidden=false;$("msg").textContent="프롬프트를 열었어요."}
@@ -78,19 +82,28 @@ $("open").onclick=async()=>{const m=join(page).match(LX);$("msg").textContent="�
 $("pw").onkeydown=e=>{if(e.key==="Enter")$("open").click()};
 $("raw").onclick=()=>{rawOn=!rawOn;if(rawOn)$("rawbox").value=join(sec);else{sec=split($("rawbox").value);draw(sec,$("sf"))}
   $("rawbox").hidden=!rawOn;$("sf").hidden=rawOn;$("raw").textContent=rawOn?"칸으로 돌아가기":"코드로 직접 고치기 (버튼·옷장 추가/삭제)"};
+$("praw").onclick=()=>{if(!codeOn){$("pbox").value=join(page);codeOn=true}else{page=split($("pbox").value);codeOn=false;draw(page,$("pf"))}
+  $("pcode").hidden=!codeOn;$("pf").hidden=codeOn;$("praw").textContent=codeOn?"칸으로 돌아가기":"전체 코드로 고치기"};
+$("pbox").oninput=()=>{$("msg").textContent="고친 내용이 있어요. 아직 저장 전이에요."};
+$("find").onclick=()=>{const b=$("pbox"),q=$("q").value.toLowerCase();if(!q)return;const v=b.value.toLowerCase();
+  let i=v.indexOf(q,b.selectionEnd>b.selectionStart?b.selectionEnd:0);if(i<0)i=v.indexOf(q);
+  if(i<0){$("msg").textContent="못 찾았어요.";return}
+  const line=v.slice(0,i).split("\n").length;b.focus();b.setSelectionRange(i,i+q.length);b.scrollTop=Math.max(0,(line-6)*20);$("msg").textContent=line+"번째 줄에서 찾았어요."};
+$("q").onkeydown=e=>{if(e.key==="Enter")$("find").click()};
 const tab=n=>{$("p1").hidden=n!==1;$("p2").hidden=n!==2;$("t1").className=n===1?"m":"";$("t2").className=n===2?"m":""};
 $("t1").onclick=()=>tab(1);$("t2").onclick=()=>tab(2);
-async function make(){let h=join(page);if(sec){const w=$("npw").value.trim()||word,salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),iter=600000;
+async function make(){let h=src();if(!LX.test(h)){const e=Error();e.lock=1;throw e}if(sec){const w=$("npw").value.trim()||word,salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),iter=600000;
   const d=await crypto.subtle.encrypt({name:"AES-GCM",iv},await key(w,salt,iter),new TextEncoder().encode(rawOn?$("rawbox").value:join(sec)));
   h=h.replace(LX,()=>`const LOCKED = {\n  iter: ${iter},\n  salt: "${tb(salt)}",\n  iv: "${tb(iv)}",\n  data: "${tb(d)}"\n};`)}return h}
+const broken=async()=>{if(LX.test(src()))return false;$("msg").textContent="const LOCKED(잠긴 프롬프트) 부분이 망가졌어요. 새로고침하고 다시 해주세요.";return true};
 $("copy").onclick=async()=>{const p=make();try{
     if(window.ClipboardItem)await navigator.clipboard.write([new ClipboardItem({"text/plain":p.then(t=>new Blob([t],{type:"text/plain"}))})]);
     else await navigator.clipboard.writeText(await p);
     $("msg").textContent="복사됐어요! '깃허브 열기'를 누르고 내용을 전부 지운 뒤 붙여넣으세요."}
-  catch(e){$("msg").textContent="복사가 안 돼요. '파일로 저장'을 눌러주세요."}};
+  catch(e){if(await broken())return;$("msg").textContent="복사가 안 돼요. '파일로 저장'을 눌러주세요."}};
 const url=h=>URL.createObjectURL(new Blob([h],{type:"text/html"}));
-$("down").onclick=async()=>{const a=document.createElement("a");a.href=url(await make());a.download="index.html";a.click();$("msg").textContent="index.html로 저장했어요."};
-$("view").onclick=async()=>{const w=window.open("");const u=url(await make());if(w)w.location=u;else location.href=u};
+$("down").onclick=async()=>{if(await broken())return;const a=document.createElement("a");a.href=url(await make());a.download="index.html";a.click();$("msg").textContent="index.html로 저장했어요."};
+$("view").onclick=async()=>{if(await broken())return;const w=window.open("");const u=url(await make());if(w)w.location=u;else location.href=u};
 load();
 })();
 </script></body></html>
