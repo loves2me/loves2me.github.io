@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Love Heart</title>
+</head>
+<body>
+<link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/nanum-square-round.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap">
+
+<style>
+/* ===================== 색상 설정 ===================== */
+.fa-root{
+  --fa-bg:#FFF8F9;                    /* 배경 딸기우유색 */
+  --fa-line:#F58EA9;                  /* 대문 하트 테두리 */
+  --fa-gauge:#FFA9C3;                 /* 게이지 색 */
+  --fa-mini:#FFB8D2;                  /* 작은 하트 기본색 */
+  --fa-mini-on:#FF2F55;               /* 작은 하트 눌렀을 때(빨강) */
+  --fa-popup:rgba(252,221,228,.80);   /* 팝업창 */
+  --fa-text:#555555;                  /* 팝업 글자색 */
+  --fa-deep:#E0527D;                  /* 진한 분홍(강조 문구) */
+}
+
+body{margin:0}
+/* 스타일이 다 적용된 뒤에 화면이 보이도록 (깜빡임 방지) */
+.fa-root{opacity:1 !important;transition:opacity .25s}
+.fa-root, .fa-root *{box-sizing:border-box;margin:0;padding:0}
+.fa-root{word-break:keep-all;overflow-wrap:anywhere}
+.fa-root{
+  position:relative;width:100%;height:100vh;overflow:hidden;
+  background:var(--fa-bg);
+  font-family:'NanumSquareRound','Gowun Dodum',sans-serif;
+  color:var(--fa-text);
+  -webkit-tap-highlight-color:transparent;
+}
+.fa-screen{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:opacity .8s ease,filter .3s ease;
+}
+.fa-hidden, .fa-hidden *{pointer-events:none !important}
+.fa-hidden{opacity:0}
+
+/* ===================== 1. 대문 ===================== */
+.fa-done{
+  position:absolute;top:13%;left:0;right:0;text-align:center;
+  font-weight:800;font-size:clamp(38px,11vw,60px);letter-spacing:.06em;
+  color:var(--fa-line);
+  opacity:0;transform:scale(.4);
+  transition:opacity .4s ease,transform .6s cubic-bezier(.2,1.7,.4,1);
+}
+.fa-done.fa-show{opacity:1;transform:scale(1)}
+.fa-heart{
+  width:min(62vw,280px);aspect-ratio:100/92;
+  cursor:pointer;touch-action:none;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  transition:transform .25s cubic-bezier(.3,1.5,.5,1),opacity .7s ease;
+  filter:drop-shadow(0 6px 14px rgba(245,142,169,.22));
+}
+.fa-heart svg{width:100%;height:100%;display:block;overflow:visible}
+.fa-heart.fa-press{transform:scale(1.08)}
+.fa-heart.fa-gone{transform:scale(1.35);opacity:0;pointer-events:none}
+.fa-pct{
+  margin-top:18px;font-weight:800;font-size:clamp(22px,6.5vw,32px);
+  color:var(--fa-line);user-select:none;-webkit-user-select:none;
+  transition:opacity .6s;
+}
+.fa-burst{position:absolute;left:50%;top:50%;pointer-events:none;z-index:5}
+.fa-press-txt{text-align:center;margin-bottom:22px;color:var(--fa-deep);transition:opacity .4s;
+  user-select:none;-webkit-user-select:none}
+.fa-press-title{font-size:clamp(28px,8.5vw,40px);font-weight:800;letter-spacing:.04em;line-height:1.2}
+.fa-press-sub{font-size:13.5px;font-weight:700;margin-top:6px}
+
+/* ===================== 2. 메인 ===================== */
+.fa-main{padding-bottom:110px}
+.fa-stage{position:relative;width:min(92vw,520px,70vh);aspect-ratio:1;touch-action:none}
+.fa-orbit-line{fill:none;stroke:var(--fa-line);stroke-width:.45;opacity:.85}
+.fa-orbit-hit{fill:none;stroke:transparent;stroke-width:7;pointer-events:stroke;cursor:grab}
+.fa-layer{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.fa-back{z-index:1}.fa-mainheart{z-index:3}.fa-front{z-index:4}
+.fa-hit{pointer-events:all}
+.fa-hit{cursor:pointer}
+.fa-core{transform-box:fill-box;transform-origin:center}
+
+/* 가운데 하트 말풍선 (캐릭터 한마디) */
+.fa-talk{position:absolute;left:0;right:0;bottom:11%;display:flex;flex-direction:column;align-items:center;
+  pointer-events:none;z-index:10}
+.fa-count{display:flex;gap:6px;margin-bottom:14px;opacity:0;transition:opacity .35s}
+.fa-count.fa-show{opacity:1}
+.fa-count svg{width:13px;height:12px;display:block;overflow:visible}
+.fa-count path{fill:transparent;stroke:var(--fa-deep);stroke-width:2;transition:fill .3s}
+.fa-count .fa-fill path{fill:var(--fa-deep)}
+.fa-say{position:relative;width:min(84%,380px);padding:15px 20px;
+  background:#ffffff;border:2px solid #5a5a5a;border-radius:20px;
+  box-shadow:0 4px 16px rgba(245,142,169,.18);
+  font-size:14.5px;line-height:1.6;text-align:center;color:#555;
+  opacity:0;transform:translateY(10px);transition:opacity .3s,transform .3s cubic-bezier(.2,1.4,.4,1)}
+.fa-say.fa-show{opacity:1;transform:none}
+.fa-tail{position:absolute;left:13%;top:-16px;width:28px;height:17px;overflow:visible;display:block;transform:scaleX(-1)}
+.fa-reward{position:absolute;left:50%;bottom:100%;margin-bottom:2px;
+  width:85px;height:auto;pointer-events:none;
+  opacity:0;transform:translate(-50%,16px) scale(.85);
+  transition:opacity .35s,transform .45s cubic-bezier(.2,1.5,.4,1)}
+.fa-reward.fa-show{opacity:1;transform:translate(-50%,0) scale(1)}
+.fa-mini{
+  position:absolute;
+  width:clamp(22px,6.4vw,34px);aspect-ratio:24/22;
+  transform:translate(-50%,-50%);
+  background:none;border:0;padding:0;cursor:pointer;
+}
+.fa-mini .fa-in{display:block;width:100%;height:100%;position:relative}
+.fa-label{position:absolute;left:50%;top:100%;margin-top:1px;transform:translateX(-50%);font-size:8px;font-weight:800;letter-spacing:.03em;line-height:1;white-space:nowrap;color:var(--fa-line);pointer-events:none}
+.fa-mini svg{width:100%;height:100%;display:block;overflow:visible;transform:rotate(var(--fa-r,0deg));
+  transition:transform .2s cubic-bezier(.3,1.6,.5,1);filter:drop-shadow(0 0 4px rgba(255,170,200,.7))}
+.fa-mini:hover svg{transform:rotate(var(--fa-r,0deg)) scale(1.12)}
+.fa-mini:active svg{transform:rotate(var(--fa-r,0deg)) scale(.88)}
+.fa-mini path{fill:var(--fa-mini);transition:fill .25s}
+.fa-mini.fa-on path{fill:var(--fa-mini-on)}
+
+/* ===================== 편지 아이콘 · 바로가기 ===================== */
+.fa-letterwrap{position:absolute;left:12px;top:14px;right:10px;z-index:30;display:flex;align-items:center;gap:8px;
+  pointer-events:none;transition:opacity .6s}
+.fa-letterwrap > *{pointer-events:auto}
+.fa-letter{flex:0 0 46px;width:46px;height:46px;background:none;border:0;padding:0;cursor:pointer;
+  filter:drop-shadow(0 3px 6px rgba(245,142,169,.25))}
+.fa-letter svg{width:100%;height:100%;display:block;overflow:visible}
+.fa-env-closed,.fa-env-open{transition:opacity .25s}
+.fa-env-open{opacity:0}
+.fa-letter.fa-opened .fa-env-closed{opacity:0}
+.fa-letter.fa-opened .fa-env-open{opacity:1}
+.fa-env-heart{transform:translateY(9px);transition:transform .45s cubic-bezier(.2,1.6,.4,1) .08s}
+.fa-letter.fa-opened .fa-env-heart{transform:translateY(0)}
+.fa-bar{flex:0 0 auto;height:40px;display:flex;align-items:center;justify-content:center;
+  padding:0 18px;border-radius:999px;background:rgba(255,248,250,.96);border:1.5px solid var(--fa-line);
+  box-shadow:0 4px 14px rgba(245,142,169,.15);
+  font-size:13px;font-weight:800;color:var(--fa-deep);letter-spacing:.02em;white-space:nowrap;
+  opacity:0;transform:scaleX(.2);transform-origin:left center;pointer-events:none !important;
+  transition:opacity .25s,transform .4s cubic-bezier(.2,1.3,.4,1)}
+.fa-bar.fa-show{opacity:1;transform:none}
+
+/* ===================== 배경음악 아이콘 ===================== */
+.fa-music{position:absolute;right:16px;bottom:16px;z-index:30;width:42px;height:42px;display:none;
+  align-items:center;justify-content:center;border:0;border-radius:50%;cursor:pointer;padding:0;
+  background:rgba(255,255,255,.85);box-shadow:0 3px 10px rgba(245,142,169,.25);
+  opacity:.55;transition:opacity .3s,transform .2s}
+.fa-music.fa-ready{display:flex}
+.fa-music.fa-playing{opacity:1}
+.fa-music:active{transform:scale(.9)}
+.fa-music svg{width:24px;height:24px;display:block}
+
+/* ===================== 3. 팝업 ===================== */
+.fa-overlay{
+  position:absolute;inset:0;z-index:20;
+  display:none;align-items:center;justify-content:center;
+  background:rgba(255,240,244,.35);
+  opacity:0;transition:opacity .3s;
+}
+.fa-overlay.fa-open{opacity:1}
+.fa-popup{
+  position:relative;
+  width:min(88vw,460px);max-height:80%;
+  display:flex;flex-direction:column;
+  background:var(--fa-popup);
+  border-radius:26px;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  box-shadow:0 12px 40px rgba(180,110,130,.18);
+  padding:46px 22px 24px;
+}
+.fa-close{
+  position:absolute;top:14px;right:16px;
+  width:24px;height:24px;background:none;border:0;cursor:pointer;padding:3px;
+  filter:drop-shadow(0 1px 2px rgba(150,80,100,.35));
+}
+.fa-close svg{width:100%;height:100%;display:block}
+.fa-body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:4px;line-height:1.7;font-size:14.5px}
+.fa-body::-webkit-scrollbar{width:4px}
+.fa-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.6);border-radius:4px}
+
+.fa-panel{display:none}
+.fa-panel.fa-active{display:block}
+
+/* 공통 글자 */
+.fa-title{font-size:26px;font-weight:800;line-height:1.25;margin-bottom:16px;letter-spacing:.01em}
+.fa-center{text-align:center}
+.fa-big{font-size:18px;font-weight:800;margin-top:16px}
+.fa-small{font-size:12.5px;opacity:.85;line-height:1.6}
+.fa-name{font-size:17px;font-weight:800}
+.fa-gap{height:12px}
+.fa-body p{margin-bottom:2px}
+
+/* 이미지 박스 공통 */
+.fa-img{position:relative;overflow:hidden;border-radius:16px;background:rgba(255,255,255,.45)}
+.fa-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.fa-img img.fa-noimg{display:none}
+.fa-r43{aspect-ratio:4/3}
+.fa-r34{aspect-ratio:3/4}
+.fa-r916{aspect-ratio:9/16}
+.fa-r11{aspect-ratio:1/1}
+
+/* (3) 페어 */
+.fa-shade{position:absolute;left:0;right:0;bottom:0;height:45%;
+  background:linear-gradient(to top,rgba(60,30,40,.32),rgba(60,30,40,0))}
+.fa-caption{position:absolute;left:14px;bottom:10px;right:14px;color:#fff;font-size:13px;font-weight:700;
+  text-shadow:0 1px 3px rgba(0,0,0,.2)}
+.fa-desc{margin-top:10px}
+.fa-subbtn{display:flex;align-items:center;gap:6px;margin-top:20px;background:none;border:0;cursor:pointer;
+  font-family:inherit;font-size:19px;font-weight:800;color:var(--fa-text)}
+.fa-subbtn .fa-arrow{display:inline-block;font-size:12px;transition:transform .3s}
+.fa-subbtn.fa-opened .fa-arrow{transform:rotate(180deg)}
+.fa-fold{overflow:hidden;height:0;transition:height .35s ease}
+.fa-fold-in{padding-top:8px}
+.fa-subline{position:relative;margin-bottom:6px}
+.fa-subline b{margin-right:6px}
+.fa-sheart{display:inline-block;vertical-align:-2px;width:17px;height:16px;margin-left:4px;
+  background:none;border:0;padding:0;cursor:pointer}
+.fa-sheart svg{width:100%;height:100%;display:block;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.fa-sheart path{fill:var(--fa-line);transition:fill .2s}
+.fa-sheart.fa-on path{fill:var(--fa-deep)}
+.fa-sheart:active svg{transform:scale(.85)}
+.fa-sbubble{position:absolute;left:0;bottom:100%;width:150px;padding:5px;z-index:3;
+  background:#fff;border-radius:16px;box-shadow:0 6px 18px rgba(180,110,130,.22);
+  opacity:0;visibility:hidden;transform:scale(.6);transform-origin:var(--fa-tail,50%) 100%;
+  transition:opacity .25s,transform .3s cubic-bezier(.2,1.5,.4,1),visibility 0s .3s}
+.fa-sbubble.fa-show{opacity:1;visibility:visible;transform:scale(1);
+  transition:opacity .25s,transform .3s cubic-bezier(.2,1.5,.4,1),visibility 0s}
+.fa-sbubble::after{content:"";position:absolute;top:100%;left:var(--fa-tail,50%);margin-left:-7px;
+  border:7px solid transparent;border-top-color:#fff}
+.fa-sbubble .fa-img{display:block;border-radius:12px;background:#FCE8EE}
+
+/* (4) 프로필 카드 */
+.fa-card{background:#fff;border-radius:22px;padding:14px;margin-bottom:14px;box-shadow:0 4px 14px rgba(180,110,130,.10)}
+.fa-card-top{display:flex;gap:12px;align-items:flex-start}
+.fa-card.fa-rev .fa-card-top{flex-direction:row-reverse}
+.fa-card-top .fa-img{flex:0 0 40%;background:#FCE8EE}
+.fa-card-info{flex:1;padding-top:4px;line-height:1.6}
+.fa-card-info .fa-cname{font-size:20px;font-weight:800;margin-right:6px}
+.fa-card-info .fa-quote{font-size:13px;margin-top:4px}
+.fa-card-desc{margin-top:12px;font-size:13.5px;line-height:1.7}
+
+/* (5) 프롬프트 */
+.fa-hint{text-align:center;font-weight:700;margin-bottom:14px;letter-spacing:.05em}
+.fa-pw{width:100%;padding:12px 14px;margin:6px 0;border:0;border-radius:999px;
+  background:rgba(255,255,255,.9);color:var(--fa-text);font-family:inherit;font-size:15px;text-align:center;outline:none}
+.fa-pwmsg{text-align:center;font-size:13px;min-height:1.4em}
+.fa-body .fa-notice{color:var(--fa-deep);font-weight:800;font-size:13.5px;margin-bottom:28px}
+.fa-pblock{margin-bottom:30px}
+.fa-pname{font-size:26px;font-weight:800;margin-top:12px}
+.fa-plabel{font-size:16px;font-weight:800;margin-top:10px}
+.fa-copyrow{display:flex;gap:8px;margin-top:6px}
+.fa-copy{flex:1;padding:10px 4px;border:0;border-radius:12px;cursor:pointer;
+  background:rgba(255,255,255,.75);color:var(--fa-text);font-family:inherit;font-size:14px;font-weight:800;
+  transition:background .2s}
+.fa-copy:active{background:#fff}
+.fa-copy.fa-copied{background:var(--fa-line);color:#fff}
+.fa-src{display:none !important}
+.fa-extra{margin-top:10px;font-size:13.5px}
+.fa-closet-item{margin-bottom:22px}
+.fa-closet-item:last-child{margin-bottom:6px}
+.fa-closet-item .fa-copyrow{margin-top:8px}
+.fa-minibtn-wrap{text-align:left;margin-top:28px}
+.fa-minibtn{display:inline-block;padding:10px 22px;border-radius:14px;
+  background:rgba(255,255,255,.6);color:var(--fa-text);
+  font-size:14px;font-weight:800;letter-spacing:.05em;text-decoration:none}
+.fa-minibtn:active{background:rgba(255,255,255,.9)}
+
+/* 공통 버튼 (링크) */
+.fa-btn{display:block;width:100%;margin:10px 0;padding:13px;border:0;border-radius:999px;
+  background:rgba(255,255,255,.6);color:var(--fa-text);
+  font-family:inherit;font-size:15px;font-weight:800;letter-spacing:.06em;text-align:center;text-decoration:none;cursor:pointer}
+.fa-btn:active{background:rgba(255,255,255,.9)}
+
+/* (7) 사랑 목록 */
+.fa-list{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:8px;margin-top:14px;font-size:14px}
+.fa-list b{white-space:nowrap}
+
+/* (10) 갤러리 */
+.fa-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ===================== (6) 큐피드 화살 링크 버튼 ===================== */
+.fa-arrowbtn{display:flex;align-items:center;width:84%;margin:16px auto;   /* ★ 화살 길이: width % 조절 */
+  padding:4px 0;
+  text-decoration:none;color:var(--fa-text);cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:filter .2s ease,transform .2s ease}
+.fa-arrowbtn svg{display:block;flex:0 0 auto;overflow:visible}
+.fa-arrow-tail{width:52px;height:30px;margin-right:-1px}       /* 깃털 */
+.fa-arrow-head{width:36px;height:34px;margin-left:-10px}        /* 하트 화살촉 */
+.fa-shaft{flex:1 1 0;height:3px;border-radius:3px;background:var(--fa-line)}  /* 화살 기둥 */
+.fa-arrow-side{flex:1 1 0;min-width:0;display:flex;align-items:center}   /* 글자 양옆 같은 길이 */
+.fa-arrow-name{flex:0 0 auto;padding:0 16px;                   /* ★ 글자 양옆 여백 */
+  font-size:15px;font-weight:800;letter-spacing:.08em;white-space:nowrap;color:var(--fa-text)}
+/* 누르면 살짝 하얗게 */
+.fa-arrowbtn:hover{filter:brightness(1.06)}
+.fa-arrowbtn:active{filter:brightness(1.22) saturate(.45);transform:translateX(3px)}
+
+/* ===================== 편지 캡슐 대사 ===================== */
+.fa-bar-line{display:none}
+.fa-bar-line.fa-cur{display:inline}
+
+/* ===================== 옷장 이미지 슬라이드 ===================== */
+.fa-slider{position:relative;overflow:hidden;border-radius:16px;background:rgba(255,255,255,.45)}
+.fa-track{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;
+  scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain}
+.fa-track::-webkit-scrollbar{display:none}
+.fa-slide{flex:0 0 100%;height:100%;border-radius:0;scroll-snap-align:start;scroll-snap-stop:always}
+.fa-sl-dots{position:absolute;left:0;right:0;bottom:9px;z-index:2;display:flex;justify-content:center;gap:6px;pointer-events:none}
+.fa-sl-dots span{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.75);
+  box-shadow:0 0 3px rgba(150,80,100,.3);transition:background .25s,transform .25s}
+.fa-sl-dots span.fa-on{background:rgba(222,150,172,.62);transform:scale(1.2)}   /* ★ 현재 사진 점 색 */
+</style>
+
+<div class="fa-root" style="opacity:0">
+
+  <!-- ===================== 1. 대문 ===================== -->
+  <section class="fa-screen fa-gate">
+    <div class="fa-done">DONE!</div>
+    <div class="fa-press-txt">
+      <p class="fa-press-title">PRESS START!</p>
+      <p class="fa-press-sub">하진이에게 사랑을 가득 채워주세요 ♥</p>
+    </div>
+    <div class="fa-heart" aria-label="하트를 꾹 눌러주세요">
+      <svg viewBox="0 0 100 92">
+        <defs>
+          <clipPath id="fa-heartClip">
+            <path d="M50 88C20 66 4 48 4 29 4 15 15 5 28 5c10 0 18 6 22 14 4-8 12-14 22-14 13 0 24 10 24 24 0 19-16 37-46 59Z"/>
+          </clipPath>
+        </defs>
+        <path d="M50 88C20 66 4 48 4 29 4 15 15 5 28 5c10 0 18 6 22 14 4-8 12-14 22-14 13 0 24 10 24 24 0 19-16 37-46 59Z" fill="#fff"/>
+        <g clip-path="url(#fa-heartClip)">
+          <path class="fa-wave" style="fill:var(--fa-gauge)"
+            d="M0 0Q12.5-3 25 0T50 0T75 0T100 0T125 0T150 0T175 0T200 0V120H0Z"
+            transform="translate(0 96)"/>
+        </g>
+        <path d="M50 88C20 66 4 48 4 29 4 15 15 5 28 5c10 0 18 6 22 14 4-8 12-14 22-14 13 0 24 10 24 24 0 19-16 37-46 59Z"
+          fill="none" style="stroke:var(--fa-line)" stroke-width="3" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="fa-pct">0%</div>
+  </section>
+
+  <!-- ===================== 2. 메인 ===================== -->
+  <section class="fa-screen fa-main fa-hidden" style="visibility:hidden">
+    <div class="fa-stage">
+      <!-- 궤도 뒤쪽 (하트 뒤로 지나가는 부분) -->
+      <svg class="fa-layer fa-back" viewBox="0 0 100 100">
+        <g class="fa-sparkles"></g>
+        <g class="fa-orbits-back"></g>
+      </svg>
+      <svg class="fa-layer fa-mainheart" viewBox="0 0 100 100">
+        <defs>
+          <clipPath id="fa-imgClip">
+            <path transform="translate(50 50) scale(.66) translate(-50 -50)"
+              d="M50 86C30 70 12 52 12 34 12 21 21 13 32 13c9 0 15 5 18 11 3-6 9-11 18-11 11 0 20 8 20 21 0 18-18 36-38 52Z"/>
+          </clipPath>
+        </defs>
+        <!-- 가운데 이미지 하트 -->
+        <g class="fa-core">
+          <g clip-path="url(#fa-imgClip)">
+            <rect x="0" y="0" width="100" height="100" fill="#FFE6EE"/>
+            <!-- ★ 메인 이미지: 아래 href="" 따옴표 안에 이미지 주소를 넣으면 하트 모양으로 들어가요 -->
+            <image href="https://i.ibb.co/F468d2SR/IMG-4468.jpg" x="25" y="25.5" width="50" height="48.5" preserveAspectRatio="xMidYMid slice"/>
+          </g>
+          <path class="fa-hit" fill="transparent"
+            transform="translate(50 50) scale(.66) translate(-50 -50)"
+            d="M50 86C30 70 12 52 12 34 12 21 21 13 32 13c9 0 15 5 18 11 3-6 9-11 18-11 11 0 20 8 20 21 0 18-18 36-38 52Z"/>
+        </g>
+      </svg>
+      <!-- 궤도 앞쪽 (하트 앞으로 지나가는 부분) -->
+      <svg class="fa-layer fa-front" viewBox="0 0 100 100">
+        <g class="fa-orbits-front"></g>
+      </svg>
+    </div>
+
+    <!-- 가운데 하트를 누르면 나오는 말풍선 -->
+    <div class="fa-talk">
+      <!-- ★★★ 하트 5개 다 모았을 때 나오는 이미지 ★★★
+           아래 src="" 따옴표 안에 배경 투명 이미지(png) 주소를 넣어주세요
+           크기는 <style>의 .fa-reward 에서 width:78px 숫자로 조절 -->
+      <img class="fa-reward" src="https://firebasestorage.googleapis.com/v0/b/lovelog-cc579.firebasestorage.app/o/tsites%2Fhajin%2F1795192588527_IMG_2280.png?alt=media&token=db7afcf8-9b18-48df-8334-2a54924b9609" alt="">
+      <div class="fa-count"></div>
+      <div class="fa-say">
+        <svg class="fa-tail" viewBox="-5 0 28 17">
+          <path d="M-3 15C0 15 2.5 13.5 3.5 11C5 7.5 3.2 4.2-2 1.5C5 2 11 6 14 11C15.5 13.5 17 15 21 15L21 18L-3 18Z" fill="#ffffff"/>
+          <path d="M-3 15C0 15 2.5 13.5 3.5 11C5 7.5 3.2 4.2-2 1.5C5 2 11 6 14 11C15.5 13.5 17 15 21 15" fill="none"
+            stroke="#5a5a5a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="fa-say-text"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 편지 아이콘 · 바로가기 ===================== -->
+  <div class="fa-letterwrap fa-hidden" style="visibility:hidden">
+    <button class="fa-letter" aria-label="바로가기 열기">
+      <svg viewBox="0 0 40 40">
+        <!-- 닫힌 편지 -->
+        <g class="fa-env-closed">
+          <rect x="5" y="11" width="30" height="21" rx="3" fill="#fff" stroke="#F58EA9" stroke-width="1.5"/>
+          <path d="M6 12.5L20 23.5L34 12.5" fill="none" stroke="#F58EA9" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <path transform="translate(15.6 19.2) scale(.37)" fill="#FF4F7A" d="M12 21C5 15.5 1 12 1 7.2 1 3.8 3.6 1.3 6.8 1.3c2.2 0 4.1 1.2 5.2 3 1.1-1.8 3-3 5.2-3 3.2 0 5.8 2.5 5.8 5.9 0 4.8-4 8.3-11 13.8Z"/>
+        </g>
+        <!-- 열린 편지 -->
+        <g class="fa-env-open">
+          <path d="M5 17L20 5.5L35 17Z" fill="#fff" stroke="#F58EA9" stroke-width="1.5" stroke-linejoin="round"/>
+          <g class="fa-env-heart">
+            <path transform="translate(11.6 6.5) scale(.7)" fill="#FF4F7A" d="M12 21C5 15.5 1 12 1 7.2 1 3.8 3.6 1.3 6.8 1.3c2.2 0 4.1 1.2 5.2 3 1.1-1.8 3-3 5.2-3 3.2 0 5.8 2.5 5.8 5.9 0 4.8-4 8.3-11 13.8Z"/>
+          </g>
+          <path d="M5 17L20 26.5L35 17V31Q35 33 33 33H7Q5 33 5 31Z" fill="#fff" stroke="#F58EA9" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M6 32L16.5 24M34 32L23.5 24" fill="none" stroke="#F58EA9" stroke-width="1.2" stroke-linecap="round"/>
+        </g>
+      </svg>
+    </button>
+    <!-- ★ 안내 문구: 편지를 열 때마다 아래 두 줄이 번갈아 나와요 (줄을 더 복사해 붙이면 3개 이상도 OK) -->
+    <div class="fa-bar">
+      <span class="fa-bar-line">TIP! 원을 움직여보세요!</span>
+      <span class="fa-bar-line">큰 하트를 클릭해보세요!</span>
+    </div>
+  </div>
+
+  <!-- ===================== 배경음악 아이콘 (하트 머리 음표) ===================== -->
+  <button class="fa-music fa-hidden" aria-label="배경음악" style="visibility:hidden">
+    <svg viewBox="0 0 24 24">
+      <path d="M14.2 17V3.2C16.4 4.6 20 5.4 20 9.6 18.6 8.2 16.6 7.6 14.2 7.4" fill="none"
+        stroke="#F58EA9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path transform="translate(3.6 12.4) scale(.5)" fill="#F58EA9"
+        d="M12 21C5 15.5 1 12 1 7.2 1 3.8 3.6 1.3 6.8 1.3c2.2 0 4.1 1.2 5.2 3 1.1-1.8 3-3 5.2-3 3.2 0 5.8 2.5 5.8 5.9 0 4.8-4 8.3-11 13.8Z"/>
+    </svg>
+  </button>
+
+  <!-- ===================== 3. 팝업 ===================== -->
+  <div class="fa-overlay" style="display:none">
+    <div class="fa-popup" role="dialog">
+      <button class="fa-close" aria-label="닫기">
+        <svg viewBox="0 0 20 20"><path d="M3 3L17 17M17 3L3 17" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>
+      </button>
+      <div class="fa-body">
+
+        <!-- (1) 자기 소개 -->
+        <div class="fa-panel" data-panel="intro">
+          <div class="fa-title fa-center">DO YOU LOVE ME?</div>
+          
+          <p class="fa-name">송이</p>
+          <p class="fa-small">성인 여성 | 로그 · 사담 · 개뚱쭝럽잣말</p>
+
+          <p class="fa-big">Fearless LOVE ❤︎</p>
+          <p>ONLY · 유입 이상 배려 필요</p>
+          <p class="fa-small">1T1D 필수로 요구하진 않아요 제 눈에만 안 보이면 ok</p>
+          <p class="fa-small">러브 메인으로 찍먹하는 캐릭터들 자유롭게 얘기합니다</p>
+          <div class="fa-gap"></div>
+          <p style="text-align: center;">────── ⋆⋅ ꒰ა ♡ ໒꒱ ⋅⋆ ──────</p>
+          <p>❥ AI 생성 이미지 업로드</p>
+          <p class="fa-small">이별 시 제가 드린 에셋 사용 및 정리는 편하신대로 해주세요. 저는 크게 신경쓰지 않으니 불미스러운 일만 없도록 부탁드립니다</p>
+          <div class="fa-gap"></div>
+          <p>❥ NSFW 관련 내용 언급</p>
+          <p class="fa-small">직접적인 내용의 로그나 이미지는 올리지 않지만, 관련된 뉘앙스가 포함된 트윗 다수. 성인 여성분과만 연결합니다</p>
+
+          <p class="fa-big">NG</p>
+          <p class="fa-small">정실 조롱 및 수위 높은 악플, 제 트윗 트훔해서 본인이 쓴 것처럼 올리는 것, 고어 관련 소재. 이외 알아서 피합니다!</p>
+        </div>
+
+        <!-- (2) 상세 소개 -->
+        <div class="fa-panel" data-panel="caution">
+          <div class="fa-title fa-center">사랑 설명서</div>
+          <p>❥ <b>동담불가, 서브 드림 및 애정 캐릭터 리스트에 올려진 경우도 수용 불가능.</b></p>
+          <p>❥ 배려는 받는 만큼 합니다. <b>1T1D를 필수로 요구하시는 분은 저한테도 동일하게 해주세요.</b> </p><br>
+          <p>❥ 서브 페어들은 찍먹 캐릭터들이었는데 이젠 찍먹인지 푹먹인지 측실인지 저도 잘 모르겠어요... 배려 필요x 저를 박박 지우지만 않으면 괜찮아용<br> <small>물론 배려해주고 싶다! 하시면 감사합니다 ꒰ᐢ т ‧̫ т ᐢ꒱ </small></p>
+          <br>
+          <p>❥ 자연발생, 찍먹 등 생겼을 때 한쪽을 정리하는 일 어려워합니다... 최대한 유입 없도록 신경쓰니 강요/눈치주기만 말아주세요 ㅜ.ㅜ</p>
+          <p>❥ 재연결 OK지만 상대분께서 원치 않으실까 싶어서 먼저 잘 찾아뵙지는 않는 편입니다. 트친소 시 흔적 편히 남겨주세요!</p>
+          <p>❥ 타임라인 너머에 관심 없어서 자주 넘어오는 탐넘분, 트친소 해시태그 종종 뮤트해둡니다.</p>
+        </div>
+
+        <!-- (3) 페어 소개 -->
+        <div class="fa-panel" data-panel="pair">
+          <div class="fa-title fa-center">LOVES</div>
+          <div class="fa-img fa-r43">
+            <img src="https://firebasestorage.googleapis.com/v0/b/lovelog-cc579.firebasestorage.app/o/tsites%2Fhajin%2F1795674678161_400_20260628193408.jpg?alt=media&token=aea8af3e-0aca-4d07-bcec-d3665b2cb68b" alt=""><!-- ★ 페어 이미지 주소 -->
+            <div class="fa-shade"></div>
+            <div class="fa-caption">러브 × 블러썸 &nbsp;#러브썸 #연서</div>
+          </div>
+          <div class="fa-desc">
+            <p>사랑받지 않으면 죽어버리는 병에 걸린 남자와 사랑이라는 감정을 잊어버린 여자가 어떻게 저세상 염천커플이 되었을까?</p>
+            <p class="fa-small">저랑 트친하고 자세한 내용을 해금하세요</p>
+          </div>
+
+          <button class="fa-subbtn">SUB <span class="fa-arrow">▼</span></button>
+          <div class="fa-fold">
+            <div class="fa-fold-in">
+              <p class="fa-subline"><b>MO1</b> 한야 × 아이 &nbsp;#냐앙 &nbsp;ONLY <button class="fa-sheart" aria-label="이미지 보기"><svg viewBox="0 0 24 22"><path d="M12 21C5 15.5 1 12 1 7.2 1 3.8 3.6 1.3 6.8 1.3c2.2 0 4.1 1.2 5.2 3 1.1-1.8 3-3 5.2-3 3.2 0 5.8 2.5 5.8 5.9 0 4.8-4 8.3-11 13.8Z"/></svg></button>
+                <span class="fa-sbubble"><span class="fa-img fa-r43"><img src="https://firebasestorage.googleapis.com/v0/b/lovelog-cc579.firebasestorage.app/o/tsites%2Fhajin%2F1795184071063_IMG_2160.jpeg?alt=media&token=a21bd189-4dfe-4ed1-bc64-109f633d582c" alt=""></span></span><!-- ★ 말풍선 이미지 주소 --></p>
+<br><p class="fa-subline"><b>❤︎ OTHER</b></p>
+              <p class="fa-subline"><b>MO1</b> 에이트 × 포 &nbsp;#이뽀 &nbsp; <button class="fa-sheart" aria-label="이미지 보기"><svg viewBox="0 0 24 22"><path d="M12 21C5 15.5 1 12 1 7.2 1 3.8 3.6 1.3 6.8 1.3c2.2 0 4.1 1.2 5.2 3 1.1-1.8 3-3 5.2-3 3.2 0 5.8 2.5 5.8 5.9 0 4.8-4 8.3-11 13.8Z"/></svg></button>
+                <span class="fa-sbubble"><span class="fa-img fa-r43"><img src="https://firebasestorage.googleapis.com/v0/b/lovelog-cc579.firebasestorage.app/o/tsites%2Fhajin%2F1795184019084_IMG_2073.jpeg?alt=media&token=0c55501d-3672-4596-9890-b9bd83b5ff5d" alt=""></span></span><!-- ★ 말풍선 이미지 주소 --></p>
+              <p class="fa-subline"><b>SERAPHIX</b> 엔젤 × 세이렌 &nbsp;#엔써 &nbsp; <button class="fa-sheart" aria-label="이미지 보기"><svg viewBox="0 0 24 22"><path d="M12 21C5 15.5 1 12 1 7.2 1 3.8 3.6 1.3 6.8 1.3c2.2 0 4.1 1.2 5.2 3 1.1-1.8 3-3 5.2-3 3.2 0 5.8 2.5 5.8 5.9 0 4.8-4 8.3-11 13.8Z"/></svg></button>
+                <span class="fa-sbubble"><span class="fa-img fa-r43"><img src="https://firebasestorage.googleapis.com/v0/b/lovelog-cc579.firebasestorage.app/o/tsites%2Fhajin%2F1795184044952_IMG_1771.jpeg?alt=media&token=5fd3b7fa-75f3-4ebe-a77b-8446a4e81951" alt=""></span></span><!-- ★ 말풍선 이미지 주소 --></p>
+              <div class="fa-gap"></div>
+              <p class="fa-small">서브 페어 CBC 성향으로, 탐라 내로는 정실 발현만 아니면 OK. 성향/취향 맞는 외부 분과 연결 가능</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- (4) 러브썸 상세 소개 -->
+        <div class="fa-panel" data-panel="profile">
+          <div class="fa-title fa-center">PROFILE</div>
+
+          <div class="fa-card">
+            <div class="fa-card-top">
+              <div class="fa-img fa-r34"><img src="https://firebasestorage.googleapis.com/v0/b/lovelog-cc579.firebasestorage.app/o/tsites%2Fhajin%2F1795181353163_IMG_0569.jpg?alt=media&token=cc0443a9-775d-4b6d-91b3-0b63b6cab1f8" alt=""><!-- ★ 이미지 주소 --></div>
+              <div class="fa-card-info">
+                <p><span class="fa-cname">LOVE</span>연하진</p>
+                <p>S+ class Sentinel</p>
+                <p class="fa-quote">사랑을 위한, 사랑에 의한, 사랑과 염한(厭恨).</p>
+                <p class="fa-quote"><i>"진짜 사랑스럽다. 나를 위해서 죽어주는 거."</p></i>
+              </div>
+            </div>
+            <div class="fa-card-desc"><p>[Heart Manifestation]</p>
+<p>전투시작 시, 손끝에서 형성되는 핑크빛 하트 에너지체. 이는 시야 내 대상들이 평생 사용할 '애정의 총량'을 강제로 가불해온 것으로 만들어진다.</p></div>
+          </div>
+
+          <div class="fa-card fa-rev">
+            <div class="fa-card-top">
+              <div class="fa-img fa-r34"><img src="https://firebasestorage.googleapis.com/v0/b/lovelog-cc579.firebasestorage.app/o/tsites%2Fhajin%2F1795182289540_IMG_2867.jpg?alt=media&token=e9bbd083-3de4-472f-b30c-6f8210e047bc" alt=""><!-- ★ 이미지 주소 --></div>
+              <div class="fa-card-info">
+                <p><span class="fa-cname">BLOSSOM</span>서연희</p>
+                <p>S class Guide</p>
+                <p class="fa-quote">향기에 취한, 향기를 원한, 향기의 애한(哀恨).</p>
+                <p class="fa-quote"><i>"용건 끝났으면 가보겠습니다."</p></i>
+              </div>
+            </div>
+            <div class="fa-card-desc"><p>[Perfume Florescence]</p> 
+<p>능력사용 시, 몸에서부터 퍼져나가는 짙은 벚꽃향. 그 향기에 현혹된 상대의 정신이 몽롱해진 사이에 신속하게 가이딩한다.</p></div>
+          </div>
+        </div>
+
+        <!-- (5) 프롬프트 -->
+        <div class="fa-panel" data-panel="prompt">
+          <div class="fa-title fa-center">PROMPT</div>
+          <div class="fa-lock">
+            <p class="fa-hint">🔒HINT : BIRTHDAY</p>
+            <input class="fa-pw" type="password" inputmode="numeric" autocomplete="off">
+            <button class="fa-btn fa-pwbtn">확인</button>
+            <p class="fa-pwmsg"></p>
+          </div>
+
+          <div class="fa-secret" style="display:none"></div>
+        </div>
+
+        <!-- (6) 링크 -->
+        <div class="fa-panel" data-panel="links">
+          <div class="fa-title fa-center">LOVE ARCHIVE</div>
+          <!-- ★ href="" 안에 각 주소, data-name="" 안에 화살 가운데 적힐 이름
+               링크 추가: <a class="fa-arrowbtn" ...></a> 한 줄 복사해서 붙이기 (모양은 자동으로 만들어져요) -->
+          <a class="fa-arrowbtn" href="https://luvlog.me/loves" target="_blank" rel="noopener" data-name="LUVLOG"></a>
+          <a class="fa-arrowbtn" href="https://whenloveblooms.tistory.com" target="_blank" rel="noopener" data-name="TISTORY"></a>
+          <a class="fa-arrowbtn" href="https://minihome.crimson-dust-74ea.workers.dev/@love" target="_blank" rel="noopener" data-name="MINIHOME"></a>
+          <a class="fa-arrowbtn" href="https://fromlove.luv3r.me" target="_blank" rel="noopener" data-name="LUV3R ME"></a>
+        </div>
+
+        <!-- (7) 배려 리스트 -->
+        <div class="fa-panel" data-panel="care">
+          <div class="fa-title fa-center">사랑 목록</div>
+          <p class="fa-small">아래 캐릭터를 메인으로 하시는 분과는 더이상 연결하지 않습니다.</p>
+          <div class="fa-list">
+            <b>Fearless</b><span>다이브 도브 디올 레기온 바이퍼 스몰더 임페리얼 타이탄 프라이드</span>
+            <b>ARCH</b><span>애쉬 이카로스 저스티스 코드 헬리오스</span>
+            <b>SERAPHIX</b><span>곽두철 미노스 오비탈</span>
+            <b>MO1</b><span>나인 데몬 세븐 이반 제로</span>
+            <b>@Meom_Meo</b><span>에단 파놉테스 픽터</span>
+            <b>FRONTLINE</b><span>단테</span>
+            <b>BLUE FAIRY</b><span>석영</span>
+            <b>Aftermess</b><span>4</span>
+            <b>VERITAS</b><span>백유한</span>
+            <b>@Love_S2</b><span>레나토</span>
+            <b>혹한기</b><span>구예천 파벨</span>
+            <b>THE GENESIS</b><span>드라이</span>
+          </div>
+        </div>
+
+        <!-- (8) 방명록 -->
+        <div class="fa-panel" data-panel="guestbook">
+        <div class="fa-title fa-center">사랑 우편함</div>
+          <div data-li-slot="gb"></div>   <!-- 이 자리에 방명록 -->
+        </div>
+
+        <!-- (9) 배너 -->
+        <div class="fa-panel" data-panel="banner">
+        <div class="fa-title fa-center">LOVERS</div>
+          <div data-li-slot="bn"></div>   <!-- 이 자리에 배너 -->
+        </div>
+
+        <!-- (10) 갤러리 -->
+        <div class="fa-panel" data-panel="gallery">
+          <div class="fa-title fa-center">LOVE MOMENT</div>
+          <!-- ★ 각 img src="" 안에 이미지 주소 -->
+          <div class="fa-grid">
+            <div class="fa-img fa-r11"><img src="https://firebasestorage.googleapis.com/v0/b/lovelog-cc579.firebasestorage.app/o/tsites%2Fhajin%2F1795184321849_408_20260701213536.jpg?alt=media&token=bba99af6-70b7-458d-83aa-28fa04c86109" alt=""></div>
+            <div class="fa-img fa-r11"><img src="https://firebasestorage.googleapis.com/v0/b/lovelog-cc579.firebasestorage.app/o/tsites%2Fhajin%2F1795184356960_408_20260701212957.jpg?alt=media&token=d594da9b-502a-4607-860a-d165224a50ff" alt=""></div>
+            <div class="fa-img fa-r11"><img src="https://firebasestorage.googleapis.com/v0/b/lovelog-cc579.firebasestorage.app/o/tsites%2Fhajin%2F1795184411635_IMG_1528.jpg?alt=media&token=48894930-c853-41c3-a3b1-c90ada65d206" alt=""></div>
+            <div class="fa-img fa-r11"><img src="https://firebasestorage.googleapis.com/v0/b/lovelog-cc579.firebasestorage.app/o/tsites%2Fhajin%2F1795184457871_IMG_1500.jpg?alt=media&token=3051f1bd-7711-48d7-bff1-20cf4215ec78" alt=""></div>
+            <div class="fa-img fa-r11"><img src="https://firebasestorage.googleapis.com/v0/b/lovelog-cc579.firebasestorage.app/o/tsites%2Fhajin%2F1795184550869_401_20260628231940.jpg?alt=media&token=93fa655e-683a-4434-8c57-d199b926b0f3" alt=""></div>
+            <div class="fa-img fa-r11"><img src="https://firebasestorage.googleapis.com/v0/b/lovelog-cc579.firebasestorage.app/o/tsites%2Fhajin%2F1795184577181_401_20260628232522.jpg?alt=media&token=b5ef8f59-be2e-461c-9132-3248810381d8" alt=""></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+/* ===================== 설정 ===================== */
+const CONFIG = {
+  fillSeconds: 2.2,    // 게이지가 끝까지 차는 시간(초)
+  drainSeconds: 1.0,   // 손 뗐을 때 다 내려가는 시간(초)
+  bgm: "https://muddy-chocolate-7wdrrj4x.edgeone.dev/",             // ★ 배경음악 mp3 주소. 비워두면 음표 아이콘이 안 보여요
+  bgmVolume: 0.5       // 배경음악 크기 (0 ~ 1)
+};
+
+/* ★ 가운데 하트를 누르면 랜덤으로 나오는 한마디 (5개) */
+const TALK = {
+  lines: [
+    "나한테 관심 있어요? 으응, 그럴 줄 알았어. 다들 그렇거든.",
+    "세상에서 제일 사랑스러운 건 나지만, 나한테 제일 소중한 건 따로 있어요.",
+    "사랑? 그거 어떻게 하는 건데요. 알래줄래요? 아, 아니. 됐어요. 가르쳐 줄 사람이 따로 있어서.",
+    "내 손 잡아볼래요? ...아, 미안. 이 손은 이제 다른 사람 거라서.",
+    "내 파트너, 예쁘죠. 근데 너무 쳐다보진 말아 줄래요? 그 애는... 나만 봐야 하니까."
+  ],
+  bubbleSeconds: 4,    // 말풍선이 떠 있는 시간(초)
+  countSeconds: 3,     // 하트 개수 표시가 떠 있는 시간(초)
+  rewardSeconds: 3     // 다 모았을 때 이미지가 떠 있는 시간(초)
+};
+
+/* ★ 궤도 2개 · 궤도마다 작은 하트 5개 (items 순서대로 연결되는 항목)
+   rx/ry: 궤도 가로·세로 크기, cy: 궤도 높이(클수록 아래), tilt: 기울기(도) */
+const ORBITS = [
+  { rx:40, ry:11, cy:57, tilt:-14, start:24,
+    items:["intro", "caution", "gallery", "pair", "banner"] },
+  { rx:38, ry:10, cy:59, tilt: 24, start:0,
+    items:["prompt", "guestbook", "links", "care", "profile"] }
+];
+/* start: 처음 위치를 돌리는 값(도). 숫자를 키우면 하트들이 왼쪽 앞으로, 줄이면 오른쪽으로 이동 */
+
+/* ★ 작은 하트 아래에 들어가는 짧은 글자 */
+const LABELS = {
+  intro:"info", caution:"caution", pair:"pair", profile:"profile", prompt:"prompt",
+  links:"link", care:"list", guestbook:"letter", banner:"banner", gallery:"gallery"
+};
+
+/* intro 자기소개 · gallery 갤러리 · pair 페어 · caution 상세소개 · banner 배너
+   prompt 프롬프트 · guestbook 방명록 · care 배려 · links 링크 · profile 러브썸 */
+
+const root = document.querySelector(".fa-root");
+const $ = s => root.querySelector(s);
+const $$ = s => Array.from(root.querySelectorAll(s));
+
+const HEART_PATH = "M12 21C5 15.5 1 12 1 7.2 1 3.8 3.6 1.3 6.8 1.3c2.2 0 4.1 1.2 5.2 3 1.1-1.8 3-3 5.2-3 3.2 0 5.8 2.5 5.8 5.9 0 4.8-4 8.3-11 13.8Z";
+const heartSVG = fill => `<svg viewBox="0 0 24 22"><path d="${HEART_PATH}" ${fill ? `style="fill:${fill}"` : ""}/></svg>`;
+
+/* ===================== (6) 큐피드 화살 링크 만들기 ===================== */
+const ARROW_TAIL = `<svg class="fa-arrow-tail" viewBox="0 0 46 26" aria-hidden="true">
+  <g stroke="var(--fa-line)" stroke-width="1.3" stroke-linejoin="round">
+    <path d="M2 2.5H11L22 11.5H13Z" fill="#FFC9DB"/>
+    <path d="M13 2.5H22L33 11.5H24Z" fill="#FFB0C8"/>
+    <path d="M2 23.5H11L22 14.5H13Z" fill="#FFB0C8"/>
+    <path d="M13 23.5H22L33 14.5H24Z" fill="#FFC9DB"/>
+  </g>
+  <rect x="8" y="11.5" width="39" height="3" rx="1.5" fill="var(--fa-line)"/>
+</svg>`;
+/* 하트를 -90도 돌려서 뾰족한 끝이 오른쪽을 향하게 */
+const ARROW_HEAD = `<svg class="fa-arrow-head" viewBox="0 0 30 28" aria-hidden="true">
+  <g transform="translate(15 14) rotate(-90) translate(-12 -11.5)">
+    <path d="${"M12 21C5 15.5 1 12 1 7.2 1 3.8 3.6 1.3 6.8 1.3c2.2 0 4.1 1.2 5.2 3 1.1-1.8 3-3 5.2-3 3.2 0 5.8 2.5 5.8 5.9 0 4.8-4 8.3-11 13.8Z"}"
+      fill="#EE7F98"/><!-- ★ 하트 화살촉 색 -->
+  </g>
+</svg>`;
+$$(".fa-arrowbtn").forEach(a => {
+  const name = a.dataset.name || a.textContent.trim();
+  a.setAttribute("aria-label", name);
+  /* 왼쪽(깃털+기둥)과 오른쪽(기둥+하트)을 같은 너비로 → 글자가 정확히 가운데 */
+  a.innerHTML = '<span class="fa-arrow-side">' + ARROW_TAIL + '<span class="fa-shaft"></span></span>'
+    + `<span class="fa-arrow-name"></span>`
+    + '<span class="fa-arrow-side"><span class="fa-shaft"></span>' + ARROW_HEAD + '</span>';
+  a.querySelector(".fa-arrow-name").textContent = name;
+});
+/* 아이폰에서 누를 때 효과(:active)가 보이도록 */
+document.addEventListener("touchstart", () => {}, {passive:true});
+
+/* ===================== 옷장 이미지 슬라이드 ===================== */
+const initSliders = scope => scope.querySelectorAll(".fa-slider").forEach(sl => {
+  const track = sl.querySelector(".fa-track");
+  const slides = Array.from(track.children);
+  if(slides.length < 2) return;
+  const dotBox = document.createElement("div");
+  dotBox.className = "fa-sl-dots";
+  dotBox.innerHTML = slides.map(() => "<span></span>").join("");
+  sl.append(dotBox);
+  const dotEls = Array.from(dotBox.children);
+
+  const cur = () => track.clientWidth ? Math.round(track.scrollLeft / track.clientWidth) : 0;
+  const update = () => {
+    const i = cur();
+    dotEls.forEach((d, k) => d.classList.toggle("fa-on", k === i));
+  };
+  track.addEventListener("scroll", update, {passive:true});
+  window.addEventListener("resize", () => { track.scrollLeft = cur() * track.clientWidth; update(); });
+  update();
+});
+initSliders(root);
+
+/* 빈 이미지 칸은 연분홍 박스로 */
+const initImgs = scope => scope.querySelectorAll(".fa-img img").forEach(img => {
+  const bad = () => img.classList.add("fa-noimg");
+  const src = img.getAttribute("src");
+  if(!src || src === "") bad();
+  img.addEventListener("error", bad);
+  img.addEventListener("load", () => img.classList.remove("fa-noimg"));
+});
+initImgs(root);
+
+/* ===================== 효과음(띠롱!) ===================== */
+let actx = null;
+function unlockAudio(){
+  try{
+    if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if(actx.state !== "running") actx.resume();
+    /* 무음 소리를 아주 짧게 재생해서 소리 권한을 열어둠 (실제 소리는 안 남) */
+    const buf = actx.createBuffer(1, 1, 22050), src = actx.createBufferSource();
+    src.buffer = buf; src.connect(actx.destination); src.start(0);
+  }catch(e){}
+}
+/* 기기마다 소리 권한이 생기는 동작이 달라서(터치·트랙패드·클릭·키보드),
+   어떤 동작이든 권한만 미리 열어둬요. 소리는 게이지 100%일 때만 나요. */
+["pointerdown","pointerup","mousedown","mouseup","touchstart","touchend","click","keydown"]
+  .forEach(ev => root.addEventListener(ev, unlockAudio, {passive:true}));
+
+function playDing(){
+  if(!actx) return;
+  const asked = performance.now();
+  const go = () => {
+    if(performance.now() - asked > 150) return;   // 하트가 찬 순간에 못 내면 아예 안 냄 (늦은 소리 방지)
+    const now = actx.currentTime;
+    [[1046.5, 0], [1568, 0.13]].forEach(([freq, d]) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = "sine"; o.frequency.value = freq;
+      g.gain.setValueAtTime(0, now + d);
+      g.gain.linearRampToValueAtTime(0.32, now + d + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.001, now + d + 0.7);
+      o.connect(g); g.connect(actx.destination);
+      o.start(now + d); o.stop(now + d + 0.75);
+    });
+  };
+  if(actx.state === "running") go();
+  else actx.resume().then(go).catch(() => {});
+}
+
+/* ===================== 대문 ===================== */
+const heart = $(".fa-heart"), heartSvg = heart.querySelector("svg");
+const wave = $(".fa-wave"), pct = $(".fa-pct");
+let progress = 0, holding = false, finished = false, last = 0, waveX = 0, pulseAnim = null;
+
+function press(e){
+  if(finished) return;
+  e.preventDefault();
+  unlockAudio();
+  holding = true;
+  heart.classList.add("fa-press");
+  if(!pulseAnim && heartSvg.animate){
+    pulseAnim = heartSvg.animate(
+      [{transform:"scale(1)"},{transform:"scale(1.05)"},{transform:"scale(1)"}],
+      {duration:900, iterations:Infinity, easing:"ease-in-out", delay:250});
+  }
+  try{ heart.setPointerCapture(e.pointerId); }catch(_){}
+}
+function release(){
+  holding = false;
+  heart.classList.remove("fa-press");
+  if(pulseAnim){ pulseAnim.cancel(); pulseAnim = null; }
+}
+heart.addEventListener("pointerdown", press);
+["pointerup","pointercancel","lostpointercapture"].forEach(ev => heart.addEventListener(ev, release));
+heart.addEventListener("contextmenu", e => e.preventDefault());
+
+function tick(t){
+  const dt = last ? Math.min((t - last) / 1000, 0.05) : 0;
+  last = t;
+  progress = holding
+    ? Math.min(1, progress + dt / CONFIG.fillSeconds)
+    : Math.max(0, progress - dt / CONFIG.drainSeconds);
+  waveX = (waveX + dt * 38) % 50;
+  wave.setAttribute("transform", `translate(${-waveX} ${96 - progress * 99})`);
+  pct.textContent = Math.floor(progress * 100) + "%";
+  if(progress >= 1){ complete(); return; }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+function complete(){
+  finished = true;
+  release();
+  pct.textContent = "100%";
+  playDing();
+  $(".fa-done").classList.add("fa-show");
+  $(".fa-press-txt").style.opacity = 0;
+  setTimeout(() => {
+    heart.classList.add("fa-gone");
+    pct.style.opacity = 0;
+    burst();
+  }, 250);
+  setTimeout(showMain, 1250);
+}
+
+function burst(){
+  const colors = ["#FFB8D2","#FF9FBF","#FFC9DB","#F58EA9","#FFD6E4"];
+  const reach = Math.min(root.clientWidth, root.clientHeight) * 0.55;
+  for(let i = 0; i < 30; i++){
+    const el = document.createElement("div");
+    el.className = "fa-burst";
+    const size = 14 + Math.random() * 22;
+    el.style.width = size + "px";
+    el.style.height = size * 22 / 24 + "px";
+    el.style.margin = `${-size/2}px 0 0 ${-size/2}px`;
+    el.innerHTML = heartSVG(colors[i % colors.length]);
+    root.appendChild(el);
+    const ang = Math.random() * Math.PI * 2;
+    const dist = reach * (0.35 + Math.random() * 0.65);
+    const dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist;
+    const rot = (Math.random() - 0.5) * 120;
+    el.animate([
+      {transform:"translate(0,0) scale(.2) rotate(0deg)", opacity:1},
+      {transform:`translate(${dx}px,${dy}px) scale(1) rotate(${rot}deg)`, opacity:1, offset:.65},
+      {transform:`translate(${dx}px,${dy + 30}px) scale(.8) rotate(${rot}deg)`, opacity:0}
+    ], {duration:1100 + Math.random() * 500, easing:"cubic-bezier(.15,.8,.3,1)"})
+      .onfinish = () => el.remove();
+  }
+}
+
+/* ===================== 메인 ===================== */
+const stage = $(".fa-stage");
+const NS = "http://www.w3.org/2000/svg";
+const svgEl = (tag, attrs, parent) => {
+  const el = document.createElementNS(NS, tag);
+  for(const k in attrs) el.setAttribute(k, attrs[k]);
+  if(parent) parent.appendChild(el);
+  return el;
+};
+const gBack = $(".fa-orbits-back"), gFront = $(".fa-orbits-front"), gSparkles = $(".fa-sparkles");
+const ITEMS = [];
+const minis = [];
+
+ORBITS.forEach((o, oi) => {
+  o.phi = o.tilt * Math.PI / 180;
+  o.off = Math.PI / 2 + (o.start || 0) * Math.PI / 180 + oi * Math.PI / 5;   // 처음 위치
+  o.vel = 0;
+  const L = 50 - o.rx, R = 50 + o.rx;
+  const back  = `M${L} ${o.cy}A${o.rx} ${o.ry} 0 0 1 ${R} ${o.cy}`;   // 위쪽 반 (뒤)
+  const front = `M${R} ${o.cy}A${o.rx} ${o.ry} 0 0 1 ${L} ${o.cy}`;   // 아래쪽 반 (앞)
+  const rot = `rotate(${o.tilt} 50 ${o.cy})`;
+  const gb = svgEl("g", {transform:rot, opacity:"0"}, gBack);
+  const gf = svgEl("g", {transform:rot, opacity:"0"}, gFront);
+  o.layers = [gb, gf];
+  svgEl("path", {class:"fa-orbit-line", d:back}, gb);
+  svgEl("path", {class:"fa-orbit-line", d:front}, gf);
+  const hits = [svgEl("path", {class:"fa-orbit-hit", d:back}, gb), svgEl("path", {class:"fa-orbit-hit", d:front}, gf)];
+  o.minis = o.items.map(key => {
+    const i = ITEMS.length;
+    ITEMS.push(key);
+    const b = document.createElement("button");
+    b.className = "fa-mini";
+    b.setAttribute("aria-label", key);
+    b.innerHTML = `<span class="fa-in">${heartSVG()}<span class="fa-label">${LABELS[key] || ""}</span></span>`;
+    b.addEventListener("click", () => openPopup(key));
+    stage.appendChild(b);
+    minis.push(b);
+    return b;
+  });
+
+  /* 궤도를 손으로 끌면 돌아가요 (놓으면 살짝 미끄러지다 멈춤) */
+  hits.forEach(hit => {
+    hit.addEventListener("pointerdown", e => {
+      e.preventDefault();
+      try{ hit.setPointerCapture(e.pointerId); }catch(_){}
+      o.drag = {last:paramAt(o, e.clientX, e.clientY), time:performance.now()};
+      o.vel = 0;
+      hit.style.cursor = "grabbing";
+    });
+    hit.addEventListener("pointermove", e => {
+      if(!o.drag) return;
+      const th = paramAt(o, e.clientX, e.clientY), now = performance.now();
+      let d = th - o.drag.last;
+      if(d > Math.PI) d -= 2 * Math.PI;
+      if(d < -Math.PI) d += 2 * Math.PI;
+      o.off += d;
+      const dt = Math.max((now - o.drag.time) / 1000, 0.008);
+      o.vel = o.vel * 0.6 + (d / dt) * 0.4;
+      o.drag.last = th; o.drag.time = now;
+    });
+    const end = () => {
+      if(!o.drag) return;
+      if(performance.now() - o.drag.time > 80) o.vel = 0;
+      o.vel = Math.max(-6, Math.min(6, o.vel));
+      o.drag = null;
+      hit.style.cursor = "";
+    };
+    hit.addEventListener("pointerup", end);
+    hit.addEventListener("pointercancel", end);
+  });
+});
+
+function paramAt(o, cx, cy){
+  const r = stage.getBoundingClientRect();
+  const x = (cx - r.left) / r.width * 100 - 50, y = (cy - r.top) / r.height * 100 - o.cy;
+  const c = Math.cos(-o.phi), s = Math.sin(-o.phi);
+  return Math.atan2((x * s + y * c) / o.ry, (x * c - y * s) / o.rx);
+}
+function placeMinis(){
+  ORBITS.forEach(o => {
+    const c = Math.cos(o.phi), s = Math.sin(o.phi);
+    o.minis.forEach((m, k) => {
+      const th = o.off + k * Math.PI * 2 / o.minis.length;
+      const ex = o.rx * Math.cos(th), ey = o.ry * Math.sin(th);
+      const depth = Math.sin(th);                       // +1 = 맨 앞, -1 = 맨 뒤
+      m.style.left = (50 + ex * c - ey * s) + "%";
+      m.style.top  = (o.cy + ex * s + ey * c) + "%";
+      m.style.zIndex = depth >= 0 ? 5 : 2;
+      m.querySelector(".fa-in").style.transform = `scale(${(0.88 + 0.12 * depth).toFixed(3)})`;
+    });
+  });
+}
+placeMinis();
+
+/* 반짝이 장식 */
+[[14,14,1],[88,20,.8],[90,82,1.1],[10,78,.8],[30,6,.6],[70,95,.7]].forEach(([x, y, sc], i) => {
+  const st = svgEl("path", {
+    d:"M0-3Q.35-.35 3 0Q.35.35 0 3Q-.35.35-3 0Q-.35-.35 0-3Z",
+    transform:`translate(${x} ${y}) scale(${sc})`, fill:"#F58EA9", opacity:"0"
+  }, gSparkles);
+  st._d = i * 0.7;
+});
+
+let orbitStart = 0, lastFrame = 0;
+function orbitTick(now){
+  const dt = lastFrame ? Math.min((now - lastFrame) / 1000, 0.05) : 0;
+  lastFrame = now;
+  ORBITS.forEach(o => {
+    if(o.drag) return;
+    if(Math.abs(o.vel) > 0.01){ o.off += o.vel * dt; o.vel *= Math.pow(0.04, dt); }
+  });
+  placeMinis();
+  const t = (now - orbitStart) / 1000;
+  Array.from(gSparkles.children).forEach(st => {
+    st.setAttribute("opacity", (Math.min(t / 1.2, 1) * (0.35 + 0.55 * (0.5 + 0.5 * Math.sin(t * 1.8 + st._d)))).toFixed(2));
+  });
+  requestAnimationFrame(orbitTick);
+}
+
+function showMain(){
+  $(".fa-gate").classList.add("fa-hidden");
+  [".fa-main", ".fa-letterwrap", ".fa-music"].forEach(sel => {
+    const el = $(sel);
+    el.style.visibility = "visible";
+    el.classList.remove("fa-hidden");
+  });
+  const rr = root.getBoundingClientRect();
+  const cx = rr.left + rr.width / 2, cy = rr.top + rr.height / 2;
+  minis.forEach((m, i) => {
+    const r = m.getBoundingClientRect();
+    const dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2);
+    m.animate([
+      {transform:`translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.3) rotate(-30deg)`, opacity:0},
+      {opacity:1, offset:.3},
+      {transform:"translate(-50%,-50%) scale(1) rotate(0deg)", opacity:1}
+    ], {duration:900, delay:i * 60, easing:"cubic-bezier(.2,1.3,.4,1)", fill:"backwards"});
+  });
+  ORBITS.forEach((o, k) => {
+    o.layers.forEach(g => g.animate([{opacity:0},{opacity:1}], {duration:900, delay:300 + k * 200, fill:"forwards"}));
+  });
+  orbitStart = performance.now();
+  requestAnimationFrame(orbitTick);
+}
+
+/* ===================== 가운데 하트 한마디 ===================== */
+const say = $(".fa-say"), sayText = $(".fa-say-text"), count = $(".fa-count"), reward = $(".fa-reward");
+const SMALL_HEART = '<svg viewBox="0 0 24 22"><path d="M12 21C5 15.5 1 12 1 7.2 1 3.8 3.6 1.3 6.8 1.3c2.2 0 4.1 1.2 5.2 3 1.1-1.8 3-3 5.2-3 3.2 0 5.8 2.5 5.8 5.9 0 4.8-4 8.3-11 13.8Z"/></svg>';
+count.innerHTML = TALK.lines.map(() => `<span>${SMALL_HEART}</span>`).join("");
+const seen = new Set();
+let lastLine = -1, sayTimer = null, countTimer = null, rewarded = false;
+/* 다섯 개를 다 모으면 그날(00~24시)은 하트 개수 표시가 안 떠요 */
+const todayKey = () => { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
+const doneToday = () => { try{ return localStorage.getItem("fa-heart-done") === todayKey(); }catch(e){ return false; } };
+const markDone = () => { try{ localStorage.setItem("fa-heart-done", todayKey()); }catch(e){} };
+
+$(".fa-hit").addEventListener("click", () => {
+  const core = $(".fa-core");
+  if(core.animate) core.animate([{transform:"scale(1)"},{transform:"scale(.95)"},{transform:"scale(1.03)"},{transform:"scale(1)"}],
+    {duration:450, easing:"ease-out"});
+
+  let n;
+  do{ n = Math.floor(Math.random() * TALK.lines.length); }
+  while(TALK.lines.length > 1 && n === lastLine);
+  lastLine = n;
+  seen.add(n);
+
+  sayText.textContent = TALK.lines[n];
+  say.classList.add("fa-show");
+  clearTimeout(sayTimer);
+  sayTimer = setTimeout(() => say.classList.remove("fa-show"), TALK.bubbleSeconds * 1000);
+
+  if(rewarded || doneToday()) return;   // 오늘은 이미 다 모음
+  Array.from(count.children).forEach((h, k) => h.classList.toggle("fa-fill", k < seen.size));
+  count.classList.add("fa-show");
+  clearTimeout(countTimer);
+
+  if(seen.size === TALK.lines.length && !rewarded){
+    rewarded = true;
+    markDone();
+    setTimeout(() => {
+      const blink = count.animate([{opacity:1},{opacity:.15},{opacity:1}], {duration:420, iterations:4});
+      blink.onfinish = () => {
+        if(reward.getAttribute("src")){
+          reward.classList.add("fa-show");
+          setTimeout(() => reward.classList.remove("fa-show"), TALK.rewardSeconds * 1000);
+        }
+        countTimer = setTimeout(() => count.classList.remove("fa-show"), 600);
+      };
+    }, 350);
+  }else{
+    countTimer = setTimeout(() => count.classList.remove("fa-show"), TALK.countSeconds * 1000);
+  }
+});
+
+/* ===================== 배경음악 ===================== */
+/* 휴대폰·브라우저 규칙상 자동재생은 안 돼서, 음표를 눌러야 재생돼요 (다시 누르면 멈춤) */
+const musicBtn = $(".fa-music");
+if(CONFIG.bgm){
+  const bgm = new Audio(CONFIG.bgm);
+  bgm.loop = true;
+  bgm.volume = CONFIG.bgmVolume;
+  musicBtn.classList.add("fa-ready");
+  musicBtn.addEventListener("click", () => {
+    if(bgm.paused){
+      bgm.play().then(() => musicBtn.classList.add("fa-playing")).catch(() => {});
+    }else{
+      bgm.pause();
+      musicBtn.classList.remove("fa-playing");
+    }
+  });
+}
+
+/* ===================== 편지 바로가기 ===================== */
+const letter = $(".fa-letter"), bar = $(".fa-bar");
+const barLines = $$(".fa-bar-line");
+let barIdx = -1;
+const dots = [];
+letter.addEventListener("click", () => {
+  const open = letter.classList.toggle("fa-opened");
+  if(open && barLines.length){
+    /* 열 때마다 다음 대사로 (1 → 2 → 1 → 2 ...) */
+    barIdx = (barIdx + 1) % barLines.length;
+    barLines.forEach((l, k) => l.classList.toggle("fa-cur", k === barIdx));
+  }
+  bar.classList.toggle("fa-show", open);
+  if(!open && overlay.classList.contains("fa-open")) closePopup();
+});
+
+/* ===================== 팝업 ===================== */
+const overlay = $(".fa-overlay"), body = $(".fa-body");
+let closeTimer = null;
+
+function setActive(key){
+  minis.forEach((m, k) => m.classList.toggle("fa-on", ITEMS[k] === key));
+  dots.forEach(d => d.classList.toggle("fa-on", d.dataset.key === key));
+}
+function openPopup(key){
+  clearTimeout(closeTimer);
+  hideAllBubbles();
+  setActive(key);
+  root.classList.add("fa-popped");
+  $$(".fa-panel").forEach(p => p.classList.toggle("fa-active", p.dataset.panel === key));
+  body.scrollTop = 0;
+  overlay.style.display = "flex";
+  void overlay.offsetWidth;
+  overlay.classList.add("fa-open");
+}
+function closePopup(){
+  overlay.classList.remove("fa-open");
+  root.classList.remove("fa-popped");
+  setActive(null);
+  hideAllBubbles();
+  const active = root.querySelector(".fa-panel.fa-active");
+  if(active && active.querySelector("[data-li-slot]")){
+    /* 방명록·배너: 러브인포가 따로 그리는 내용이라, 바로 숨겨야 같이 사라져요 */
+    active.classList.remove("fa-active");
+    overlay.style.display = "none";
+    return;
+  }
+  closeTimer = setTimeout(() => { overlay.style.display = "none"; }, 300);
+}
+$(".fa-close").addEventListener("click", closePopup);
+overlay.addEventListener("click", e => { if(e.target === overlay) closePopup(); });
+
+/* 접은 글 (SUB · 러브썸 옷장) 접기/펼치기 */
+const initFolds = scope => scope.querySelectorAll(".fa-subbtn").forEach(subBtn => {
+  const fold = subBtn.nextElementSibling;
+  let foldTimer = null;
+  subBtn.addEventListener("click", () => {
+    const open = subBtn.classList.toggle("fa-opened");
+    clearTimeout(foldTimer);
+    if(open){
+      fold.style.height = fold.firstElementChild.scrollHeight + "px";
+      foldTimer = setTimeout(() => { fold.style.height = "auto"; fold.style.overflow = "visible"; }, 360);
+    }else{
+      hideAllBubbles();
+      fold.style.overflow = "hidden";
+      fold.style.height = fold.firstElementChild.scrollHeight + "px";
+      void fold.offsetHeight;
+      fold.style.height = "0px";
+    }
+  });
+});
+initFolds(root);
+
+/* (3) SUB 하트 → 이미지 말풍선 */
+const sHearts = $$(".fa-sheart");
+function hideBubble(btn){
+  btn.classList.remove("fa-on");
+  btn.parentElement.querySelector(".fa-sbubble").classList.remove("fa-show");
+  clearTimeout(btn._t);
+}
+function hideAllBubbles(){ sHearts.forEach(hideBubble); }
+sHearts.forEach(btn => {
+  btn.addEventListener("click", () => {
+    const line = btn.parentElement, bub = line.querySelector(".fa-sbubble");
+    if(bub.classList.contains("fa-show")){ hideBubble(btn); return; }
+    hideAllBubbles();
+    const lr = line.getBoundingClientRect(), br = btn.getBoundingClientRect();
+    const bw = bub.offsetWidth;
+    const hc = br.left + br.width / 2 - lr.left;
+    const left = Math.max(0, Math.min(lr.width - bw, hc - bw / 2));
+    bub.style.left = left + "px";
+    bub.style.bottom = (lr.bottom - br.top + 9) + "px";
+    bub.style.setProperty("--fa-tail", (hc - left) + "px");
+    btn.classList.add("fa-on");
+    bub.classList.add("fa-show");
+    btn._t = setTimeout(() => hideBubble(btn), 5000);
+  });
+});
+
+/* (5) 비밀번호 */
+const pw = $(".fa-pw"), pwMsg = $(".fa-pwmsg");
+/* 프롬프트는 암호화되어 있어서, 맞는 암호를 넣어야만 풀려요 (암호는 이 파일 어디에도 없어요) */
+const LOCKED = {
+  iter: 600000,
+  salt: "s1PFZddGaz4N6B50tYHh9Q==",
+  iv: "ypV7nEY0sw16PyvH",
+  data: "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"
+};
+const unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+async function unlock(word){
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(word), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey(
+    {name:"PBKDF2", hash:"SHA-256", salt:unb64(LOCKED.salt), iterations:LOCKED.iter},
+    base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  const out = await crypto.subtle.decrypt({name:"AES-GCM", iv:unb64(LOCKED.iv)}, key, unb64(LOCKED.data));
+  return new TextDecoder().decode(out);
+}
+let checking = false;
+async function checkPw(){
+  if(checking) return;
+  if(!window.crypto || !crypto.subtle){ pwMsg.textContent = "https 주소로 접속해 주세요."; return; }
+  checking = true;
+  pwMsg.textContent = "여는 중...";
+  try{
+    const html = await unlock(pw.value.trim());
+    const box = $(".fa-secret");
+    box.innerHTML = html;
+    $(".fa-lock").style.display = "none";
+    box.style.display = "block";
+    initSliders(box); initImgs(box); initFolds(box); initCopy(box);
+  }catch(e){
+    pwMsg.textContent = "틀렸어. 그건 우리만의 암호가 아니야.";
+    pw.value = "";
+  }
+  checking = false;
+}
+$(".fa-pwbtn").addEventListener("click", checkPw);
+pw.addEventListener("keydown", e => { if(e.key === "Enter") checkPw(); });
+
+/* (5) 복사 버튼 */
+function copyText(text){
+  if(navigator.clipboard && window.isSecureContext){
+    return navigator.clipboard.writeText(text);
+  }
+  return new Promise((res, rej) => {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "absolute"; ta.style.opacity = "0";
+    root.appendChild(ta); ta.select();
+    try{ document.execCommand("copy") ? res() : rej(); }catch(e){ rej(e); }
+    ta.remove();
+  });
+}
+const initCopy = scope => scope.querySelectorAll(".fa-copy").forEach(btn => {
+  const label = btn.textContent;
+  btn.addEventListener("click", () => {
+    const src = btn.nextElementSibling;
+    copyText(src ? src.value : "").then(() => {
+      btn.textContent = "복사됨!";
+      btn.classList.add("fa-copied");
+      setTimeout(() => { btn.textContent = label; btn.classList.remove("fa-copied"); }, 1200);
+    }).catch(() => { btn.textContent = "실패"; setTimeout(() => btn.textContent = label, 1200); });
+  });
+});
+})();
+</script>
+</body>
+</html>
